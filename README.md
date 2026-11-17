@@ -5,7 +5,7 @@ TypeScript + Vite portfolio site for Francisco Castro (`@colherdesopa`), built w
 ## Structure
 
 - `index.html` — Page shell and section layout
-- `src/main.ts` — DOM rendering, certification filter, clipboard copy, theme toggle, interactive terminal
+- `src/main.ts` — DOM rendering, certification filter, clipboard copy, theme toggle
 - `src/styles.css` — Monochrome dark/light tokens, Geist Mono typography, hairline grid
 - `src/types.ts` — TypeScript interfaces for profile and project entries
 - `src/data/profile.ts` — Bio, experience, skills, languages, education, volunteering, certifications
