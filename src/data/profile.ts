@@ -1,9 +1,11 @@
+import type { PortfolioProfile } from "../types";
+
 /**
  * Portfolio Profile Data
  *
  * Sourced from Francisco Castro's LinkedIn export and GitHub profile (@colherdesopa).
  */
-window.PORTFOLIO_PROFILE = {
+export const profile: PortfolioProfile = {
   name: "Francisco Castro",
   handle: "colherdesopa",
   headline: "Systems & Data Analyst",
@@ -32,8 +34,7 @@ window.PORTFOLIO_PROFILE = {
       location: "Barcelona, Spain",
       role: "Analytics Consultant",
       org: "AFACIS",
-      description:
-        "Analytical consulting and data-driven decision support."
+      description: "Analytical consulting and data-driven decision support."
     },
     {
       period: "Sep 2023 – Jul 2024",
@@ -56,8 +57,7 @@ window.PORTFOLIO_PROFILE = {
       location: "Porto, Portugal",
       role: "Porto Ambassador",
       org: "SPEAK - Share your world!",
-      description:
-        "Community coordination and intercultural exchange facilitation in Porto."
+      description: "Community coordination and intercultural exchange facilitation in Porto."
     },
     {
       period: "Oct 2020 – Oct 2021",
@@ -82,9 +82,9 @@ window.PORTFOLIO_PROFILE = {
       title: "Data & Databases",
       items: [
         "PostgreSQL & Database Design",
-        "SQL, Python, Pandas, NumPy, R",
-        "Power Query & Tableau",
-        "Exploratory Analysis & Statistics"
+        "SQL, Power Query & Tableau",
+        "Statistical & Exploratory Analysis",
+        "Data Cleaning & Visualization"
       ]
     },
     {

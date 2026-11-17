@@ -1,28 +1,30 @@
 # Francisco Castro — Portfolio (`francisco.nrio.eu`)
 
-Static portfolio site for Francisco Castro (`@colherdesopa`), built with an `fx.sh`-inspired monochrome terminal aesthetic in a full-width responsive layout.
+TypeScript + Vite portfolio site for Francisco Castro (`@colherdesopa`), built with an `fx.sh`-inspired monochrome terminal aesthetic in a full-width responsive layout.
 
 ## Structure
 
 - `index.html` — Page shell and section layout
-- `styles.css` — Monochrome dark/light tokens, Geist Mono typography, hairline grid
-- `data/profile.js` — Bio, experience, skills, languages, education, volunteering, certifications
-- `data/projects.js` — Project list (currently seeded with `fush`)
-- `app.js` — DOM rendering, certification filter, clipboard copy, theme toggle, interactive terminal
-- `CNAME` — Custom domain (`francisco.nrio.eu`)
-- `.github/workflows/deploy.yml` — GitHub Pages deployment workflow
+- `src/main.ts` — DOM rendering, certification filter, clipboard copy, theme toggle, interactive terminal
+- `src/styles.css` — Monochrome dark/light tokens, Geist Mono typography, hairline grid
+- `src/types.ts` — TypeScript interfaces for profile and project entries
+- `src/data/profile.ts` — Bio, experience, skills, languages, education, volunteering, certifications
+- `src/data/projects.ts` — Project list (currently seeded with `fush`)
+- `public/CNAME` — Custom domain (`francisco.nrio.eu`)
+- `public/.nojekyll` — Disables Jekyll processing on GitHub Pages
+- `.github/workflows/deploy.yml` — TypeScript check, Vite build, and GitHub Pages deploy
 
 ## Adding projects
 
-Append an object to `window.PORTFOLIO_PROJECTS` in `data/projects.js`:
+Append a typed `Project` object to `projects` in `src/data/projects.ts`:
 
-```js
+```ts
 {
   slug: "my-project",
   name: "my-project",
   featured: false, // true spans full width on desktop
   version: "v0.1.0",
-  language: "Python",
+  language: "Rust",
   license: "MIT",
   status: "active",
   tagline: "Short one-line summary.",
@@ -32,7 +34,7 @@ Append an object to `window.PORTFOLIO_PROJECTS` in `data/projects.js`:
     "Key capability two"
   ],
   installLabel: "install", // optional
-  installCmd: "pip install my-project", // optional
+  installCmd: "cargo install my-project", // optional
   links: [
     { label: "source", href: "https://github.com/colherdesopa/my-project" }
   ]
@@ -42,7 +44,15 @@ Append an object to `window.PORTFOLIO_PROJECTS` in `data/projects.js`:
 ## Local preview
 
 ```bash
-python3 -m http.server 8000
+bun install
+bun run dev
+```
+
+Or typecheck and build for production:
+
+```bash
+bun run build
+bun run preview
 ```
 
 ## Publishing on GitHub Pages (`https://francisco.nrio.eu`)

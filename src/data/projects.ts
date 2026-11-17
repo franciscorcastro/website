@@ -1,10 +1,12 @@
+import type { Project } from "../types";
+
 /**
  * Portfolio Projects
  *
- * Add new projects by appending an object to window.PORTFOLIO_PROJECTS.
- * Set `featured: true` on the lead project to span full width on desktop.
+ * Add new projects by appending an entry to `projects`.
+ * Set `featured: true` to span full width on desktop.
  */
-window.PORTFOLIO_PROJECTS = [
+export const projects: Project[] = [
   {
     slug: "fush",
     name: "fush",
@@ -25,7 +27,15 @@ window.PORTFOLIO_PROJECTS = [
     ],
     installLabel: "quick install (PowerShell)",
     installCmd: "irm https://raw.githubusercontent.com/colherdesopa/fush/main/installer/install.ps1 | iex",
-    installNote: "Options: -NoWT (skip Windows Terminal profile), -NoPath (skip PATH). Run `update` inside fush for future upgrades.",
+    installNote:
+      "Options: -NoWT (skip Windows Terminal profile), -NoPath (skip PATH). Run `update` inside fush for future upgrades.",
+    previewLines: [
+      "~> fush --profile readonly",
+      "profile: readonly (allow-list: status, prompt_pwd)",
+      "~> set -U EDITOR nvim",
+      "~> update --check",
+      "fush v0.2.6 is up to date"
+    ],
     links: [
       { label: "source", href: "https://github.com/colherdesopa/fush" },
       { label: "release v0.2.6", href: "https://github.com/colherdesopa/fush/releases/tag/v0.2.6" },

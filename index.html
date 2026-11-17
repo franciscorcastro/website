@@ -34,7 +34,6 @@
         } catch (_) {}
       })();
     </script>
-    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="site-shell">
@@ -164,7 +163,7 @@
                 <span class="section-index">01</span>
                 <span>Projects</span>
               </h2>
-              <span id="projects-meta" class="section-meta">1 seeded &middot; edit data/projects.js to add more</span>
+              <span id="projects-meta" class="section-meta">1 seeded &middot; edit src/data/projects.ts to add more</span>
             </div>
             <div id="projects-grid" class="projects-grid"></div>
           </div>
@@ -268,8 +267,6 @@
       </footer>
     </div>
 
-    <script defer src="data/profile.js"></script>
-    <script defer src="data/projects.js"></script>
-    <script defer src="app.js"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
