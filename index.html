@@ -28,8 +28,8 @@
       (function () {
         try {
           var saved = localStorage.getItem("portfolio-theme");
-          if (saved === "light") {
-            document.documentElement.classList.add("light");
+          if (saved === "dark") {
+            document.documentElement.classList.add("dark");
           }
         } catch (_) {}
       })();
@@ -59,7 +59,7 @@
               type="button"
               aria-label="Toggle color theme"
             >
-              theme: dark
+              theme: light
             </button>
           </nav>
         </div>

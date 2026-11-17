@@ -1,31 +1,5 @@
-/* Design tokens aligned with fx.sh monochrome palette, adapted for full-width layout */
+/* Design tokens aligned with fx.sh monochrome palette (light default, dark toggle) */
 :root {
-  color-scheme: dark;
-  --background: #000000;
-  --foreground: #ededed;
-  --card: #0a0a0a;
-  --card-foreground: #ededed;
-  --popover: #0a0a0a;
-  --popover-foreground: #ededed;
-  --secondary: #161616;
-  --secondary-foreground: #a1a1a1;
-  --muted: #161616;
-  --muted-foreground: #a1a1a1;
-  --subtle-foreground: #666666;
-  --border: #262626;
-  --border-strong: #3a3a3a;
-  --ring: #666666;
-  --radius: 2px;
-
-  /* fx.sh terminal tokens */
-  --fx-bright: #eeeeee;
-  --fx-auto: #d0d0d0;
-  --fx-status: #8a8a8a;
-  --fx-dim: #737373;
-  --fx-surface: #070707;
-}
-
-html.light {
   color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
@@ -41,12 +15,38 @@ html.light {
   --border: #e5e5e5;
   --border-strong: #cccccc;
   --ring: #a3a3a3;
+  --radius: 2px;
 
+  /* fx.sh terminal tokens */
   --fx-bright: #262626;
   --fx-auto: #444444;
   --fx-status: #626262;
   --fx-dim: #737373;
   --fx-surface: #fafafa;
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #ededed;
+  --card: #0a0a0a;
+  --card-foreground: #ededed;
+  --popover: #0a0a0a;
+  --popover-foreground: #ededed;
+  --secondary: #161616;
+  --secondary-foreground: #a1a1a1;
+  --muted: #161616;
+  --muted-foreground: #a1a1a1;
+  --subtle-foreground: #666666;
+  --border: #262626;
+  --border-strong: #3a3a3a;
+  --ring: #666666;
+
+  --fx-bright: #eeeeee;
+  --fx-auto: #d0d0d0;
+  --fx-status: #8a8a8a;
+  --fx-dim: #737373;
+  --fx-surface: #070707;
 }
 
 *,
@@ -134,8 +134,7 @@ ol {
 
 /* Top bar */
 .topbar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 30;
   width: 100%;
   background-color: color-mix(in srgb, var(--background) 88%, transparent);
@@ -145,11 +144,12 @@ ol {
 
 .topbar-inner {
   width: 100%;
-  padding: 14px 20px;
+  padding: 12px 16px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px 16px;
 }
 
 .brand {
@@ -182,11 +182,12 @@ ol {
 }
 
 .nav {
+  width: 100%;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 16px;
+  justify-content: flex-start;
+  gap: 10px 14px;
   font-size: 12px;
 }
 
@@ -194,6 +195,7 @@ ol {
 .theme-toggle {
   color: var(--muted-foreground);
   text-decoration: none;
+  padding: 2px 0;
   transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -205,7 +207,7 @@ ol {
 .theme-toggle {
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 3px 8px;
+  padding: 4px 9px;
   font-size: 12px;
   line-height: 1.4;
   transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -226,12 +228,23 @@ ol {
 
 .band-inner {
   width: 100%;
-  padding: 40px 20px;
+  padding: 32px 16px;
 }
 
 @media (min-width: 640px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+  }
   .topbar-inner {
     padding: 14px 32px;
+    flex-direction: row;
+    align-items: center;
+  }
+  .nav {
+    width: auto;
+    justify-content: flex-end;
+    gap: 16px;
   }
   .band-inner {
     padding: 56px 32px;
@@ -399,6 +412,8 @@ ol {
 }
 
 .cmd-bar code {
+  flex: 1;
+  min-width: 0;
   font-family: inherit;
   white-space: nowrap;
   overflow-x: auto;
@@ -435,19 +450,26 @@ ol {
 /* Full-width projects grid */
 .projects-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
 }
 
 .project-card {
+  min-width: 0;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   background-color: var(--background);
-  padding: 24px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+@media (min-width: 640px) {
+  .project-card {
+    padding: 24px;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -465,12 +487,14 @@ ol {
 }
 
 .project-main {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
 .project-side {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -507,7 +531,7 @@ ol {
 
 .project-highlights {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -539,6 +563,7 @@ ol {
 }
 
 .project-box {
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background-color: var(--card);
@@ -564,6 +589,7 @@ ol {
   font-size: 12px;
   line-height: 1.55;
   overflow-x: auto;
+  max-width: 100%;
 }
 
 /* Experience ledger — full-width table-like rows */
@@ -573,7 +599,7 @@ ol {
 
 .ledger-row {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px 24px;
   padding: 20px 0;
   border-bottom: 1px solid var(--border);
@@ -626,7 +652,7 @@ ol {
 /* Skills & Languages full-width grid */
 .matrix-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
 }
@@ -644,6 +670,7 @@ ol {
 }
 
 .matrix-cell {
+  min-width: 0;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   padding: 20px;
@@ -679,7 +706,7 @@ ol {
 /* Two-column full-width split for Education + Volunteering */
 .split-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
 }
@@ -691,9 +718,16 @@ ol {
 }
 
 .split-pane {
+  min-width: 0;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  padding: 24px;
+  padding: 20px;
+}
+
+@media (min-width: 640px) {
+  .split-pane {
+    padding: 24px;
+  }
 }
 
 .pane-list {
@@ -758,7 +792,7 @@ ol {
 
 .certs-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
 }
@@ -776,6 +810,8 @@ ol {
 }
 
 .cert-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   padding: 18px 20px;
@@ -808,7 +844,7 @@ ol {
 
 .footer-inner {
   width: 100%;
-  padding: 24px 20px 36px;
+  padding: 20px 16px 32px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

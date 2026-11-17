@@ -26,19 +26,19 @@ const themeToggle = document.getElementById("theme-toggle") as HTMLButtonElement
 
 function syncThemeLabel(): void {
   if (!themeToggle) return;
-  const isLight = document.documentElement.classList.contains("light");
-  themeToggle.textContent = isLight ? "theme: light" : "theme: dark";
+  const isDark = document.documentElement.classList.contains("dark");
+  themeToggle.textContent = isDark ? "theme: dark" : "theme: light";
 }
 
 function toggleTheme(): "light" | "dark" {
-  const isLight = document.documentElement.classList.toggle("light");
+  const isDark = document.documentElement.classList.toggle("dark");
   try {
-    localStorage.setItem("portfolio-theme", isLight ? "light" : "dark");
+    localStorage.setItem("portfolio-theme", isDark ? "dark" : "light");
   } catch {
     // ignore storage failures in restricted contexts
   }
   syncThemeLabel();
-  return isLight ? "light" : "dark";
+  return isDark ? "dark" : "light";
 }
 
 syncThemeLabel();
