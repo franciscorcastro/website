@@ -415,7 +415,7 @@
 
   /* Initial terminal readout */
   if (termOut && profile) {
-    appendTermLine("fc-shell v1.0 \u00b7 colherdesopa.github.io", "term-bright");
+    appendTermLine("fc-shell v1.0 \u00b7 francisco.nrio.eu", "term-bright");
     appendSpacer();
     runCommand("whoami");
     runCommand("projects");
