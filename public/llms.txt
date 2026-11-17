@@ -3,6 +3,8 @@
 > Systems & Data Analyst based in Porto, Portugal. Working across database engineering, analytics, agentic AI software, and Windows-native Rust CLI tooling.
 
 - Website: https://francisco.nrio.eu/
+- CV (PDF, EN): https://francisco.nrio.eu/cv.pdf
+- CV (PDF, PT): https://francisco.nrio.eu/cv-pt.pdf
 - Email: fc@nrio.eu
 - GitHub: https://github.com/colherdesopa
 - LinkedIn: https://www.linkedin.com/in/franciscorcastro/

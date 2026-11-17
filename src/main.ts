@@ -535,10 +535,7 @@ function renderChrome(): void {
 
   const navMap: Record<string, string> = {
     projects: ui.nav.projects,
-    experience: ui.nav.experience,
-    skills: ui.nav.skills,
-    education: ui.nav.education,
-    certifications: ui.nav.certifications,
+    cv: ui.nav.cv,
     contact: ui.nav.contact
   };
   document.querySelectorAll<HTMLAnchorElement>(".nav a[data-nav-section]").forEach((a) => {
@@ -561,14 +558,22 @@ function renderChrome(): void {
   const footerLoc = document.getElementById("footer-location-line");
   const footerTop = document.getElementById("footer-top-link");
   const footerProjects = document.getElementById("footer-projects-link");
+  const footerCv = document.getElementById("footer-cv-link");
   const footerContact = document.getElementById("footer-contact-link");
+  const footerCvPdf = document.getElementById("footer-cv-pdf-link") as HTMLAnchorElement | null;
   const footerEmail = document.getElementById("footer-email-link") as HTMLAnchorElement | null;
   const profile = getProfile();
 
   if (footerLoc) footerLoc.textContent = ui.footer.locationLine;
   if (footerTop) footerTop.textContent = ui.footer.top;
   if (footerProjects) footerProjects.textContent = ui.footer.projects;
+  if (footerCv) footerCv.textContent = ui.footer.cv;
   if (footerContact) footerContact.textContent = ui.footer.contact;
+  if (footerCvPdf) {
+    footerCvPdf.textContent = ui.footer.cvPdf;
+    footerCvPdf.href = ui.sections.cvPdfHref;
+    footerCvPdf.download = ui.sections.cvPdfFilename;
+  }
   if (footerEmail) {
     footerEmail.textContent = profile.email;
     footerEmail.href = `mailto:${profile.email}`;
@@ -691,118 +696,114 @@ function renderProjects(): void {
   });
 }
 
-function renderExperience(): void {
+function renderCv(): void {
   const ui = getUi();
   const profile = getProfile();
-  const expHeading = document.getElementById("experience-heading-text");
-  const expLedger = document.getElementById("experience-ledger");
 
-  if (expHeading) expHeading.textContent = ui.sections.experienceTitle;
-  if (!expLedger) return;
-  expLedger.textContent = "";
+  const cvHeading = document.getElementById("cv-heading-text");
+  const cvMeta = document.getElementById("cv-meta");
+  const cvDownloadBtn = document.getElementById("cv-download-btn") as HTMLAnchorElement | null;
+  const cvDownloadLabel = document.getElementById("cv-download-label");
 
-  profile.experience.forEach((item) => {
-    const row = el("article", "ledger-row");
+  if (cvHeading) cvHeading.textContent = ui.sections.cvTitle;
+  if (cvMeta) cvMeta.textContent = ui.sections.cvMeta;
+  if (cvDownloadBtn) {
+    cvDownloadBtn.href = ui.sections.cvPdfHref;
+    cvDownloadBtn.download = ui.sections.cvPdfFilename;
+  }
+  if (cvDownloadLabel) cvDownloadLabel.textContent = ui.sections.cvDownloadLabel;
 
-    const periodCol = el("div", "ledger-period", item.period);
-    if (item.location) {
-      periodCol.appendChild(el("span", "ledger-location", item.location));
-    }
+  /* Experience */
+  const expTitle = document.getElementById("cv-experience-title");
+  const expLedger = document.getElementById("cv-experience-ledger");
+  if (expTitle) expTitle.textContent = ui.sections.cvExperienceTitle;
+  if (expLedger) {
+    expLedger.textContent = "";
+    profile.experience.forEach((item) => {
+      const row = el("article", "cv-ledger-row");
 
-    const roleCol = el("div");
-    roleCol.appendChild(el("h3", "ledger-role", item.role));
-    roleCol.appendChild(el("span", "ledger-org", item.org));
+      const periodCol = el("div", "cv-ledger-period", item.period);
+      if (item.location) {
+        periodCol.appendChild(el("span", "cv-ledger-location", item.location));
+      }
 
-    const descCol = el("p", "ledger-desc", item.description);
+      const roleCol = el("div", "cv-ledger-head");
+      roleCol.appendChild(el("span", "cv-ledger-role", item.role));
+      roleCol.appendChild(el("span", "cv-ledger-sep", "·"));
+      roleCol.appendChild(el("span", "cv-ledger-org", item.org));
 
-    row.appendChild(periodCol);
-    row.appendChild(roleCol);
-    row.appendChild(descCol);
-    expLedger.appendChild(row);
-  });
-}
+      const descCol = el("p", "cv-ledger-desc", item.description);
 
-function renderSkills(): void {
-  const ui = getUi();
-  const profile = getProfile();
-  const skillsHeading = document.getElementById("skills-heading-text");
-  const skillsMeta = document.getElementById("skills-meta");
-  const skillsMatrix = document.getElementById("skills-matrix");
-  const languagesRow = document.getElementById("languages-row");
+      const mainCol = el("div", "cv-ledger-main");
+      mainCol.appendChild(roleCol);
+      mainCol.appendChild(descCol);
 
-  if (skillsHeading) skillsHeading.textContent = ui.sections.skillsTitle;
-  if (skillsMeta) skillsMeta.textContent = ui.sections.skillsMeta;
+      row.appendChild(periodCol);
+      row.appendChild(mainCol);
+      expLedger.appendChild(row);
+    });
+  }
 
-  if (skillsMatrix) {
-    skillsMatrix.textContent = "";
+  /* Skills */
+  const skillsTitle = document.getElementById("cv-skills-title");
+  const skillsList = document.getElementById("cv-skills-list");
+  if (skillsTitle) skillsTitle.textContent = ui.sections.cvSkillsTitle;
+  if (skillsList) {
+    skillsList.textContent = "";
     profile.skillGroups.forEach((group) => {
-      const cell = el("div", "matrix-cell");
-      cell.appendChild(el("h3", "matrix-title", group.title));
-      const ul = el("ul", "matrix-list");
-      group.items.forEach((skill) => {
-        ul.appendChild(el("li", undefined, skill));
-      });
-      cell.appendChild(ul);
-      skillsMatrix.appendChild(cell);
+      const row = el("div", "cv-kv-row");
+      row.appendChild(el("span", "cv-kv-label", group.title));
+      row.appendChild(el("span", "cv-kv-value", group.items.join(" · ")));
+      skillsList.appendChild(row);
     });
   }
 
-  if (languagesRow) {
-    languagesRow.textContent = "";
+  /* Languages */
+  const langTitle = document.getElementById("cv-languages-title");
+  const langList = document.getElementById("cv-languages-list");
+  if (langTitle) langTitle.textContent = ui.sections.cvLanguagesTitle;
+  if (langList) {
+    langList.textContent = "";
     profile.languages.forEach((lang) => {
-      const cell = el("div", "matrix-cell");
-      const row = el("div", "pane-item-head");
-      row.appendChild(el("span", "matrix-title", lang.name));
-      row.appendChild(el("span", "matrix-muted", lang.level));
-      cell.appendChild(row);
-      languagesRow.appendChild(cell);
+      const item = el("span", "cv-inline-tag");
+      item.appendChild(el("strong", undefined, lang.name));
+      item.appendChild(el("span", "cv-inline-tag-level", `(${lang.level})`));
+      langList.appendChild(item);
     });
   }
-}
 
-function renderEducationAndVolunteering(): void {
-  const ui = getUi();
-  const profile = getProfile();
-  const eduHeading = document.getElementById("education-heading-text");
-  const eduMeta = document.getElementById("education-meta");
-  const eduPaneTitle = document.getElementById("education-pane-title");
-  const volPaneTitle = document.getElementById("volunteering-pane-title");
-  const eduList = document.getElementById("education-list");
-  const volList = document.getElementById("volunteering-list");
-
-  if (eduHeading) eduHeading.textContent = ui.sections.educationTitle;
-  if (eduMeta) eduMeta.textContent = ui.sections.educationMeta;
-  if (eduPaneTitle) eduPaneTitle.textContent = ui.sections.educationPaneTitle;
-  if (volPaneTitle) volPaneTitle.textContent = ui.sections.volunteeringPaneTitle;
-
+  /* Education */
+  const eduTitle = document.getElementById("cv-education-title");
+  const eduList = document.getElementById("cv-education-list");
+  if (eduTitle) eduTitle.textContent = ui.sections.cvEducationTitle;
   if (eduList) {
     eduList.textContent = "";
     profile.education.forEach((edu) => {
-      const item = el("div");
-      const head = el("div", "pane-item-head");
-      head.appendChild(el("span", "pane-item-title", edu.school));
-      head.appendChild(el("span", "pane-item-date", edu.period));
+      const item = el("div", "cv-compact-item");
+      const head = el("div", "cv-compact-head");
+      head.appendChild(el("span", "cv-compact-title", edu.school));
+      head.appendChild(el("span", "cv-compact-date", edu.period));
       item.appendChild(head);
-      item.appendChild(el("p", "pane-item-sub", edu.degree));
-      if (edu.note) {
-        item.appendChild(el("p", "matrix-muted", edu.note));
-      }
+      const subText = edu.note ? `${edu.degree} — ${edu.note}` : edu.degree;
+      item.appendChild(el("p", "cv-compact-sub", subText));
       eduList.appendChild(item);
     });
   }
 
+  /* Volunteering */
+  const volTitle = document.getElementById("cv-volunteering-title");
+  const volList = document.getElementById("cv-volunteering-list");
+  if (volTitle) volTitle.textContent = ui.sections.cvVolunteeringTitle;
   if (volList) {
     volList.textContent = "";
     profile.volunteering.forEach((vol) => {
-      const item = el("div");
-      const head = el("div", "pane-item-head");
-      head.appendChild(el("span", "pane-item-title", vol.org));
-      head.appendChild(el("span", "pane-item-date", vol.period));
+      const item = el("div", "cv-compact-item");
+      const head = el("div", "cv-compact-head");
+      head.appendChild(el("span", "cv-compact-title", vol.org));
+      head.appendChild(el("span", "cv-compact-date", vol.period));
       item.appendChild(head);
-      item.appendChild(el("p", "pane-item-sub", vol.role));
-      if (vol.note) {
-        item.appendChild(el("p", "matrix-muted", vol.note));
-      }
+      const subText = vol.note ? `${vol.role} — ${vol.note}` : vol.role;
+      item.appendChild(el("p", "cv-compact-sub", subText));
       volList.appendChild(item);
     });
   }
@@ -816,8 +817,8 @@ function renderCertifications(showAll: boolean): void {
   showAllCerts = showAll;
   const ui = getUi();
   const profile = getProfile();
-  const certsHeading = document.getElementById("certifications-heading-text");
-  if (certsHeading) certsHeading.textContent = ui.sections.certificationsTitle;
+  const certsHeading = document.getElementById("cv-certifications-title");
+  if (certsHeading) certsHeading.textContent = ui.sections.cvCertificationsTitle;
 
   const featuredCount = profile.certifications.filter((c) => c.featured).length;
   if (btnFeatured) btnFeatured.textContent = ui.sections.certFeatured(featuredCount);
@@ -831,7 +832,7 @@ function renderCertifications(showAll: boolean): void {
     : profile.certifications.filter((c) => c.featured);
 
   list.forEach((cert) => {
-    const card = el("article", "cert-card");
+    const card = el("article", "cv-cert-card");
 
     if (cert.url) {
       card.appendChild(externalLink(cert.url, cert.name, "cert-name"));
@@ -910,9 +911,7 @@ function renderAll(): void {
   renderChrome();
   renderHero();
   renderProjects();
-  renderExperience();
-  renderSkills();
-  renderEducationAndVolunteering();
+  renderCv();
   renderCertifications(showAllCerts);
   renderContact();
   syncPaletteChrome();
@@ -982,36 +981,13 @@ function getPaletteCommands(): PaletteCommand[] {
       run: () => navigateHome("projects")
     },
     {
-      id: "nav-experience",
+      id: "nav-cv",
       group: ui.palette.groups.go,
-      label: ui.palette.cmd.experience,
-      hint: "#experience",
-      keywords: "experience experiência work properinn afacis fujitsu embassy",
-      run: () => navigateHome("experience")
-    },
-    {
-      id: "nav-skills",
-      group: ui.palette.groups.go,
-      label: ui.palette.cmd.skills,
-      hint: "#skills",
-      keywords: "skills competências idiomas postgresql sql ai agents languages",
-      run: () => navigateHome("skills")
-    },
-    {
-      id: "nav-education",
-      group: ui.palette.groups.go,
-      label: ui.palette.cmd.education,
-      hint: "#education",
-      keywords: "education formação voluntariado volunteering nova fcsh porto collegium",
-      run: () => navigateHome("education")
-    },
-    {
-      id: "nav-certifications",
-      group: ui.palette.groups.go,
-      label: ui.palette.cmd.certifications,
-      hint: "#certifications",
-      keywords: "certifications certificações github google microsoft codecademy",
-      run: () => navigateHome("certifications")
+      label: ui.palette.cmd.cv,
+      hint: "#cv",
+      keywords:
+        "cv resume curriculum experience experiência skills competências education formação volunteering voluntariado certifications certificações languages idiomas",
+      run: () => navigateHome("cv")
     },
     {
       id: "nav-contact",
@@ -1020,6 +996,21 @@ function getPaletteCommands(): PaletteCommand[] {
       hint: "#contact",
       keywords: "contact contacto email hire open to disponível",
       run: () => navigateHome("contact")
+    },
+    {
+      id: "action-download-cv",
+      group: ui.palette.groups.open,
+      label: ui.palette.cmd.downloadCv,
+      hint: ui.palette.cmd.downloadCvHint,
+      keywords: "cv pdf download resume curriculum descarregar",
+      run: () => {
+        const a = document.createElement("a");
+        a.href = ui.sections.cvPdfHref;
+        a.download = ui.sections.cvPdfFilename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
     },
     {
       id: "action-copy-email",
@@ -1059,7 +1050,7 @@ function getPaletteCommands(): PaletteCommand[] {
       keywords: "certifications certificações all todas list",
       run: () => {
         renderCertifications(true);
-        navigateHome("certifications");
+        navigateHome("cv");
       }
     },
     {
@@ -1070,7 +1061,7 @@ function getPaletteCommands(): PaletteCommand[] {
       keywords: "certifications certificações featured destaque",
       run: () => {
         renderCertifications(false);
-        navigateHome("certifications");
+        navigateHome("cv");
       }
     },
     {

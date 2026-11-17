@@ -5,10 +5,7 @@ export interface UiCopy {
   pageDescription: string;
   nav: {
     projects: string;
-    experience: string;
-    skills: string;
-    education: string;
-    certifications: string;
+    cv: string;
     contact: string;
     github: string;
     linkedin: string;
@@ -30,14 +27,17 @@ export interface UiCopy {
     projectsTitle: string;
     projectSingular: string;
     projectPlural: string;
-    experienceTitle: string;
-    skillsTitle: string;
-    skillsMeta: string;
-    educationTitle: string;
-    educationMeta: string;
-    educationPaneTitle: string;
-    volunteeringPaneTitle: string;
-    certificationsTitle: string;
+    cvTitle: string;
+    cvMeta: string;
+    cvDownloadLabel: string;
+    cvPdfHref: string;
+    cvPdfFilename: string;
+    cvExperienceTitle: string;
+    cvSkillsTitle: string;
+    cvLanguagesTitle: string;
+    cvEducationTitle: string;
+    cvVolunteeringTitle: string;
+    cvCertificationsTitle: string;
     certFeatured: (count: number) => string;
     certAll: (count: number) => string;
     contactTitle: string;
@@ -63,7 +63,9 @@ export interface UiCopy {
     locationLine: string;
     top: string;
     projects: string;
+    cv: string;
     contact: string;
+    cvPdf: string;
   };
   palette: {
     title: string;
@@ -86,11 +88,10 @@ export interface UiCopy {
       deepDive: (name: string) => string;
       home: string;
       projects: string;
-      experience: string;
-      skills: string;
-      education: string;
-      certifications: string;
+      cv: string;
       contact: string;
+      downloadCv: string;
+      downloadCvHint: string;
       copyEmail: (email: string) => string;
       clipboardHint: string;
       switchTheme: (next: "light" | "dark") => string;
@@ -113,10 +114,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       "Portfolio of Francisco Castro (colherdesopa) — Systems & Data Analyst based in Porto, Portugal. Building data engineering, agentic AI workflows, and Windows-native Rust tooling.",
     nav: {
       projects: "projects",
-      experience: "experience",
-      skills: "skills",
-      education: "education",
-      certifications: "certifications",
+      cv: "cv",
       contact: "contact",
       github: "github",
       linkedin: "linkedin",
@@ -138,14 +136,17 @@ export const uiCopy: Record<Locale, UiCopy> = {
       projectsTitle: "Projects",
       projectSingular: "project",
       projectPlural: "projects",
-      experienceTitle: "Experience",
-      skillsTitle: "Skills & Languages",
-      skillsMeta: "ai · data engineering · systems · 4 languages",
-      educationTitle: "Education & Volunteering",
-      educationMeta: "nova fcsh · universidade do porto · collegium civitas",
-      educationPaneTitle: "Education",
-      volunteeringPaneTitle: "Volunteering",
-      certificationsTitle: "Certifications",
+      cvTitle: "CV",
+      cvMeta: "experience · skills · education · certifications",
+      cvDownloadLabel: "download pdf",
+      cvPdfHref: "/cv.pdf",
+      cvPdfFilename: "Francisco-Castro-CV.pdf",
+      cvExperienceTitle: "Experience",
+      cvSkillsTitle: "Skills",
+      cvLanguagesTitle: "Languages",
+      cvEducationTitle: "Education",
+      cvVolunteeringTitle: "Volunteering",
+      cvCertificationsTitle: "Certifications",
       certFeatured: (count) => `featured (${count})`,
       certAll: (count) => `all (${count})`,
       contactTitle: "Contact",
@@ -172,7 +173,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
       locationLine: "Francisco Castro · Porto, Portugal",
       top: "top",
       projects: "projects",
-      contact: "contact"
+      cv: "cv",
+      contact: "contact",
+      cvPdf: "cv.pdf"
     },
     palette: {
       title: "Command palette",
@@ -195,16 +198,18 @@ export const uiCopy: Record<Locale, UiCopy> = {
         deepDive: (name) => `${name} — deep dive`,
         home: "home / hero",
         projects: "01 projects",
-        experience: "02 experience",
-        skills: "03 skills & languages",
-        education: "04 education & volunteering",
-        certifications: "05 certifications",
-        contact: "06 contact",
+        cv: "02 cv",
+        contact: "03 contact",
+        downloadCv: "download cv (pdf)",
+        downloadCvHint: "cv.pdf",
         copyEmail: (email) => `copy email (${email})`,
         clipboardHint: "clipboard",
         switchTheme: (next) => `switch theme to ${next}`,
         currentTheme: (current) => `currently ${current}`,
-        switchLang: (next) => (next === "pt" ? "switch language to PT (Português)" : "switch language to EN (English)"),
+        switchLang: (next) =>
+          next === "pt"
+            ? "switch language to PT (Português)"
+            : "switch language to EN (English)",
         currentLang: (current) => `currently ${current.toUpperCase()}`,
         showAllCerts: (count) => `show all certifications (${count})`,
         showFeaturedCerts: (count) => `show featured certifications (${count})`,
@@ -220,10 +225,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       "Portefólio de Francisco Castro (colherdesopa) — Analista de Sistemas e Dados no Porto, Portugal. Engenharia de dados, fluxos de IA agêntica e ferramentas em Rust para Windows.",
     nav: {
       projects: "projetos",
-      experience: "experiência",
-      skills: "competências",
-      education: "formação",
-      certifications: "certificações",
+      cv: "cv",
       contact: "contacto",
       github: "github",
       linkedin: "linkedin",
@@ -245,14 +247,17 @@ export const uiCopy: Record<Locale, UiCopy> = {
       projectsTitle: "Projetos",
       projectSingular: "projeto",
       projectPlural: "projetos",
-      experienceTitle: "Experiência",
-      skillsTitle: "Competências e Idiomas",
-      skillsMeta: "ia · engenharia de dados · sistemas · 4 idiomas",
-      educationTitle: "Formação e Voluntariado",
-      educationMeta: "nova fcsh · universidade do porto · collegium civitas",
-      educationPaneTitle: "Formação Académica",
-      volunteeringPaneTitle: "Voluntariado",
-      certificationsTitle: "Certificações",
+      cvTitle: "CV",
+      cvMeta: "experiência · competências · formação · certificações",
+      cvDownloadLabel: "descarregar pdf",
+      cvPdfHref: "/cv-pt.pdf",
+      cvPdfFilename: "Francisco-Castro-CV-PT.pdf",
+      cvExperienceTitle: "Experiência",
+      cvSkillsTitle: "Competências",
+      cvLanguagesTitle: "Idiomas",
+      cvEducationTitle: "Formação",
+      cvVolunteeringTitle: "Voluntariado",
+      cvCertificationsTitle: "Certificações",
       certFeatured: (count) => `destaque (${count})`,
       certAll: (count) => `todas (${count})`,
       contactTitle: "Contacto",
@@ -279,7 +284,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
       locationLine: "Francisco Castro · Porto, Portugal",
       top: "topo",
       projects: "projetos",
-      contact: "contacto"
+      cv: "cv",
+      contact: "contacto",
+      cvPdf: "cv.pdf"
     },
     palette: {
       title: "Paleta de comandos",
@@ -302,11 +309,10 @@ export const uiCopy: Record<Locale, UiCopy> = {
         deepDive: (name) => `${name} — explorar`,
         home: "início / resumo",
         projects: "01 projetos",
-        experience: "02 experiência",
-        skills: "03 competências e idiomas",
-        education: "04 formação e voluntariado",
-        certifications: "05 certificações",
-        contact: "06 contacto",
+        cv: "02 cv",
+        contact: "03 contacto",
+        downloadCv: "descarregar cv (pdf)",
+        downloadCvHint: "cv-pt.pdf",
         copyEmail: (email) => `copiar email (${email})`,
         clipboardHint: "área de transf.",
         switchTheme: (next) =>
@@ -314,7 +320,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
         currentTheme: (current) =>
           current === "dark" ? "atual: escuro" : "atual: claro",
         switchLang: (next) =>
-          next === "pt" ? "mudar idioma para PT (Português)" : "mudar idioma para EN (Inglês)",
+          next === "pt"
+            ? "mudar idioma para PT (Português)"
+            : "mudar idioma para EN (Inglês)",
         currentLang: (current) => `atual: ${current.toUpperCase()}`,
         showAllCerts: (count) => `mostrar todas as certificações (${count})`,
         showFeaturedCerts: (count) => `mostrar certificações em destaque (${count})`,

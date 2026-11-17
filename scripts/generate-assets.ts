@@ -2,22 +2,34 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
-import { profile } from "../src/data/profile";
-import { projects } from "../src/data/projects";
+import PDFDocument from "pdfkit";
+import { profilesByLocale } from "../src/data/profile";
+import { projectsByLocale } from "../src/data/projects";
 import githubMetaRaw from "../src/data/github-meta.json";
-import type { GithubMetaMap } from "../src/types";
+import type { GithubMetaMap, Locale } from "../src/types";
 
 const SITE_URL = "https://francisco.nrio.eu";
 const PUBLIC_DIR = resolve(import.meta.dir, "../public");
 const githubMeta = githubMetaRaw as GithubMetaMap;
+const profile = profilesByLocale.en;
+const projects = projectsByLocale.en;
 
-const FONT_CANDIDATES = [
-  "/usr/share/fonts/Adwaita/AdwaitaMono-Regular.ttf",
-  "/usr/share/fonts/Adwaita/AdwaitaMono-Bold.ttf",
-  "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-  "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
-  "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
-  "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf"
+const FONT_PAIRS: { regular: string; bold: string; family: string }[] = [
+  {
+    regular: "/usr/share/fonts/Adwaita/AdwaitaMono-Regular.ttf",
+    bold: "/usr/share/fonts/Adwaita/AdwaitaMono-Bold.ttf",
+    family: "Adwaita Mono"
+  },
+  {
+    regular: "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+    bold: "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+    family: "DejaVu Sans Mono"
+  },
+  {
+    regular: "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+    bold: "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf",
+    family: "Liberation Mono"
+  }
 ];
 
 function escapeXml(value: string): string {
@@ -39,6 +51,8 @@ function buildLlmsTxt(): string {
   );
   lines.push("");
   lines.push(`- Website: ${SITE_URL}/`);
+  lines.push(`- CV (PDF, EN): ${SITE_URL}/cv.pdf`);
+  lines.push(`- CV (PDF, PT): ${SITE_URL}/cv-pt.pdf`);
   lines.push(`- Email: ${profile.email}`);
   lines.push(`- GitHub: https://github.com/${profile.handle}`);
   lines.push(`- LinkedIn: https://www.linkedin.com/in/franciscorcastro/`);
@@ -159,7 +173,7 @@ function buildOgSvg(fontFamily: string): string {
   <line x1="72" y1="0" x2="72" y2="630" stroke="#e5e5e5" stroke-width="1" />
   <line x1="1128" y1="0" x2="1128" y2="630" stroke="#e5e5e5" stroke-width="1" />
 
-  <text x="108" y="54" font-family="${fontFamily}" font-size="18" font-weight="700" fill="#171717">fc / colherdesopa</text>
+  <text x="108" y="54" font-family="${fontFamily}" font-size="18" font-weight="700" fill="#171717">projects · cv · contact</text>
   <text x="1092" y="54" text-anchor="end" font-family="${fontFamily}" font-size="18" fill="#525252">francisco.nrio.eu</text>
 
   <circle cx="114" cy="176" r="5" fill="#171717" />
@@ -187,18 +201,298 @@ function buildFaviconSvg(fontFamily: string): string {
 </svg>`;
 }
 
-function resolveFontConfig(): { fontFiles: string[]; fontFamily: string } {
-  const existing = FONT_CANDIDATES.filter((p) => existsSync(p));
-  if (existing.some((p) => p.includes("AdwaitaMono"))) {
-    return { fontFiles: existing, fontFamily: "Adwaita Mono" };
-  }
-  if (existing.some((p) => p.includes("DejaVuSansMono"))) {
-    return { fontFiles: existing, fontFamily: "DejaVu Sans Mono" };
-  }
-  if (existing.some((p) => p.includes("LiberationMono"))) {
-    return { fontFiles: existing, fontFamily: "Liberation Mono" };
+function resolveFontConfig(): {
+  fontFiles: string[];
+  fontFamily: string;
+} {
+  for (const pair of FONT_PAIRS) {
+    if (existsSync(pair.regular) && existsSync(pair.bold)) {
+      return {
+        fontFiles: [pair.regular, pair.bold],
+        fontFamily: pair.family
+      };
+    }
   }
   return { fontFiles: [], fontFamily: "monospace" };
+}
+
+async function generateCvPdf(locale: Locale): Promise<Buffer> {
+  const p = profilesByLocale[locale];
+  const projList = projectsByLocale[locale];
+  const isPt = locale === "pt";
+
+  const labels = isPt
+    ? {
+        experience: "EXPERIÊNCIA",
+        projects: "PROJETOS",
+        skills: "COMPETÊNCIAS",
+        languages: "IDIOMAS",
+        education: "FORMAÇÃO",
+        volunteering: "VOLUNTARIADO",
+        certifications: "CERTIFICAÇÕES EM DESTAQUE",
+        footer: "francisco.nrio.eu · portefólio completo e detalhes técnicos online"
+      }
+    : {
+        experience: "EXPERIENCE",
+        projects: "PROJECTS",
+        skills: "SKILLS",
+        languages: "LANGUAGES",
+        education: "EDUCATION",
+        volunteering: "VOLUNTEERING",
+        certifications: "FEATURED CERTIFICATIONS",
+        footer: "francisco.nrio.eu · full portfolio & project deep dives online"
+      };
+
+  const doc = new PDFDocument({
+    size: "A4",
+    margins: { top: 30, bottom: 18, left: 40, right: 40 },
+    info: {
+      Title: `${p.name} — CV`,
+      Author: p.name,
+      Subject: p.headline
+    }
+  });
+
+  const chunks: Buffer[] = [];
+  doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+
+  const done = new Promise<Buffer>((resolvePdf, rejectPdf) => {
+    doc.on("end", () => resolvePdf(Buffer.concat(chunks)));
+    doc.on("error", rejectPdf);
+  });
+
+  const FONT_REGULAR = "Helvetica";
+  const FONT_BOLD = "Helvetica-Bold";
+
+  const LEFT = 40;
+  const RIGHT = doc.page.width - 40;
+  const WIDTH = RIGHT - LEFT;
+
+  const INK = "#171717";
+  const INK_SEC = "#404040";
+  const INK_MUTED = "#666666";
+  const RULE = "#d4d4d4";
+
+  let y = 32;
+
+  const drawSectionHeader = (title: string, x: number, width: number, atY: number): number => {
+    doc
+      .font(FONT_BOLD)
+      .fontSize(8.2)
+      .fillColor(INK)
+      .text(title, x, atY, { width, characterSpacing: 0.7 });
+    const lineY = atY + 11.5;
+    doc
+      .moveTo(x, lineY)
+      .lineTo(x + width, lineY)
+      .lineWidth(0.6)
+      .strokeColor(RULE)
+      .stroke();
+    return lineY + 6;
+  };
+
+  /* Header */
+  doc.font(FONT_BOLD).fontSize(17).fillColor(INK).text(p.name.toUpperCase(), LEFT, y);
+  doc
+    .font(FONT_REGULAR)
+    .fontSize(9.2)
+    .fillColor(INK_SEC)
+    .text(`${p.headline} · ${p.location}`, LEFT, y + 20);
+
+  const contactItems = [
+    { label: p.email, href: `mailto:${p.email}` },
+    { label: "francisco.nrio.eu", href: `${SITE_URL}/` },
+    { label: `github.com/${p.handle}`, href: `https://github.com/${p.handle}` },
+    { label: "linkedin.com/in/franciscorcastro", href: "https://www.linkedin.com/in/franciscorcastro/" }
+  ];
+
+  let contactY = y + 1;
+  for (const item of contactItems) {
+    doc
+      .font(FONT_REGULAR)
+      .fontSize(7.8)
+      .fillColor(INK_SEC)
+      .text(item.label, LEFT + 260, contactY, {
+        width: WIDTH - 260,
+        align: "right",
+        link: item.href
+      });
+    contactY += 10;
+  }
+
+  y = Math.max(y + 34, contactY) + 5;
+  doc.moveTo(LEFT, y).lineTo(RIGHT, y).lineWidth(1).strokeColor(INK).stroke();
+  y += 9;
+
+  /* Bio */
+  const bioText = p.bio.join(" ");
+  doc.font(FONT_REGULAR).fontSize(8.3).fillColor(INK_SEC);
+  const bioH = doc.heightOfString(bioText, { width: WIDTH, lineGap: 1.6 });
+  doc.text(bioText, LEFT, y, { width: WIDTH, lineGap: 1.6 });
+  y += bioH + 11;
+
+  /* Experience */
+  y = drawSectionHeader(labels.experience, LEFT, WIDTH, y);
+  for (const exp of p.experience) {
+    const rightMeta = `${exp.period} · ${exp.location}`;
+    doc.font(FONT_BOLD).fontSize(8.6).fillColor(INK).text(`${exp.role} — ${exp.org}`, LEFT, y, {
+      width: WIDTH - 195
+    });
+    doc
+      .font(FONT_REGULAR)
+      .fontSize(7.8)
+      .fillColor(INK_MUTED)
+      .text(rightMeta, LEFT + WIDTH - 195, y + 0.5, { width: 195, align: "right" });
+    y += 11.5;
+
+    doc.font(FONT_REGULAR).fontSize(8).fillColor(INK_SEC);
+    const descH = doc.heightOfString(exp.description, { width: WIDTH, lineGap: 1.3 });
+    doc.text(exp.description, LEFT, y, { width: WIDTH, lineGap: 1.3 });
+    y += descH + 7;
+  }
+
+  y += 4;
+
+  /* Projects */
+  y = drawSectionHeader(labels.projects, LEFT, WIDTH, y);
+  for (const proj of projList) {
+    const meta = proj.repo ? githubMeta[proj.repo] : undefined;
+    const version = meta?.latestTag ?? proj.version;
+    const headerLeft = `${proj.name} (${version} · ${proj.language} · ${proj.license})`;
+    const repoLink = meta?.htmlUrl ?? proj.links[0]?.href;
+
+    doc.font(FONT_BOLD).fontSize(8.6).fillColor(INK).text(headerLeft, LEFT, y, {
+      width: WIDTH - 175
+    });
+    if (repoLink) {
+      doc
+        .font(FONT_REGULAR)
+        .fontSize(7.8)
+        .fillColor(INK_MUTED)
+        .text(repoLink.replace("https://", ""), LEFT + WIDTH - 175, y + 0.5, {
+          width: 175,
+          align: "right",
+          link: repoLink
+        });
+    }
+    y += 11.5;
+
+    const projBody = `${proj.tagline} ${proj.summary}`;
+    doc.font(FONT_REGULAR).fontSize(8).fillColor(INK_SEC);
+    const bodyH = doc.heightOfString(projBody, { width: WIDTH, lineGap: 1.3 });
+    doc.text(projBody, LEFT, y, { width: WIDTH, lineGap: 1.3 });
+    y += bodyH + 10;
+  }
+
+  /* Two columns: Left (Skills + Languages) | Right (Education + Volunteering) */
+  const colGap = 20;
+  const colW = (WIDTH - colGap) / 2;
+  const colLeftX = LEFT;
+  const colRightX = LEFT + colW + colGap;
+
+  let leftY = drawSectionHeader(labels.skills, colLeftX, colW, y);
+  for (const group of p.skillGroups) {
+    const line = `${group.title}: ${group.items.join(", ")}`;
+    doc.font(FONT_BOLD).fontSize(7.9).fillColor(INK).text(`${group.title}: `, colLeftX, leftY, {
+      continued: true,
+      width: colW
+    });
+    doc.font(FONT_REGULAR).fontSize(7.9).fillColor(INK_SEC).text(group.items.join(", "), {
+      width: colW,
+      lineGap: 1.2
+    });
+    doc.font(FONT_REGULAR).fontSize(7.9);
+    const h = doc.heightOfString(line, { width: colW, lineGap: 1.2 });
+    leftY += h + 4.5;
+  }
+
+  leftY += 6;
+  leftY = drawSectionHeader(labels.languages, colLeftX, colW, leftY);
+  const langLine = p.languages.map((l) => `${l.name} (${l.level})`).join(" · ");
+  doc.font(FONT_REGULAR).fontSize(7.9).fillColor(INK_SEC);
+  const langH = doc.heightOfString(langLine, { width: colW, lineGap: 1.3 });
+  doc.text(langLine, colLeftX, leftY, { width: colW, lineGap: 1.3 });
+  leftY += langH + 5;
+
+  let rightY = drawSectionHeader(labels.education, colRightX, colW, y);
+  for (const edu of p.education) {
+    doc.font(FONT_BOLD).fontSize(8).fillColor(INK).text(edu.school, colRightX, rightY, {
+      width: colW - 86
+    });
+    doc
+      .font(FONT_REGULAR)
+      .fontSize(7.5)
+      .fillColor(INK_MUTED)
+      .text(edu.period, colRightX + colW - 86, rightY, { width: 86, align: "right" });
+    rightY += 10.5;
+    const sub = edu.note ? `${edu.degree} — ${edu.note}` : edu.degree;
+    doc.font(FONT_REGULAR).fontSize(7.6).fillColor(INK_SEC);
+    const subH = doc.heightOfString(sub, { width: colW, lineGap: 1.2 });
+    doc.text(sub, colRightX, rightY, { width: colW, lineGap: 1.2 });
+    rightY += subH + 5;
+  }
+
+  rightY += 4;
+  rightY = drawSectionHeader(labels.volunteering, colRightX, colW, rightY);
+  for (const vol of p.volunteering) {
+    doc.font(FONT_BOLD).fontSize(7.9).fillColor(INK).text(vol.org, colRightX, rightY, {
+      width: colW - 86
+    });
+    doc
+      .font(FONT_REGULAR)
+      .fontSize(7.4)
+      .fillColor(INK_MUTED)
+      .text(vol.period, colRightX + colW - 86, rightY, { width: 86, align: "right" });
+    rightY += 10.5;
+    const volSub = vol.note ? `${vol.role} — ${vol.note}` : vol.role;
+    doc.font(FONT_REGULAR).fontSize(7.5).fillColor(INK_SEC);
+    const volH = doc.heightOfString(volSub, { width: colW, lineGap: 1.2 });
+    doc.text(volSub, colRightX, rightY, { width: colW, lineGap: 1.2 });
+    rightY += volH + 4.5;
+  }
+
+  y = Math.max(leftY, rightY) + 9;
+
+  /* Featured Certifications */
+  y = drawSectionHeader(labels.certifications, LEFT, WIDTH, y);
+  const featuredCerts = p.certifications.filter((c) => c.featured);
+  for (const cert of featuredCerts) {
+    const rightText = cert.license
+      ? `${cert.authority} · ${cert.date} · ${cert.license}`
+      : `${cert.authority} · ${cert.date}`;
+    doc.font(FONT_BOLD).fontSize(7.9).fillColor(INK).text(cert.name, LEFT, y, {
+      width: WIDTH - 235,
+      link: cert.url || undefined
+    });
+    doc
+      .font(FONT_REGULAR)
+      .fontSize(7.5)
+      .fillColor(INK_MUTED)
+      .text(rightText, LEFT + WIDTH - 235, y, { width: 235, align: "right" });
+    y += 11.5;
+  }
+
+  /* Footer */
+  const footerY = doc.page.height - 28;
+  doc
+    .moveTo(LEFT, footerY - 6)
+    .lineTo(RIGHT, footerY - 6)
+    .lineWidth(0.5)
+    .strokeColor(RULE)
+    .stroke();
+  doc
+    .font(FONT_REGULAR)
+    .fontSize(7.4)
+    .fillColor(INK_MUTED)
+    .text(labels.footer, LEFT, footerY, {
+      width: WIDTH,
+      align: "center",
+      lineBreak: false,
+      link: `${SITE_URL}/`
+    });
+
+  doc.end();
+  return done;
 }
 
 async function main(): Promise<void> {
@@ -209,6 +503,13 @@ async function main(): Promise<void> {
   await writeFile(resolve(PUBLIC_DIR, "sitemap.xml"), buildSitemapXml(), "utf8");
 
   const { fontFiles, fontFamily } = resolveFontConfig();
+
+  const cvEn = await generateCvPdf("en");
+  await writeFile(resolve(PUBLIC_DIR, "cv.pdf"), cvEn);
+
+  const cvPt = await generateCvPdf("pt");
+  await writeFile(resolve(PUBLIC_DIR, "cv-pt.pdf"), cvPt);
+
   if (fontFiles.length > 0) {
     const ogResvg = new Resvg(buildOgSvg(fontFamily), {
       font: {
@@ -227,9 +528,13 @@ async function main(): Promise<void> {
       }
     });
     await writeFile(resolve(PUBLIC_DIR, "favicon.png"), favResvg.render().asPng());
-    console.log(`[generate-assets] wrote llms.txt, robots.txt, sitemap.xml, og.png, favicon.png (font: ${fontFamily})`);
+    console.log(
+      `[generate-assets] wrote llms.txt, robots.txt, sitemap.xml, cv.pdf, cv-pt.pdf, og.png, favicon.png (font: ${fontFamily})`
+    );
   } else {
-    console.log("[generate-assets] wrote llms.txt, robots.txt, sitemap.xml (no mono TTF found; kept committed PNGs)");
+    console.log(
+      "[generate-assets] wrote llms.txt, robots.txt, sitemap.xml, cv.pdf, cv-pt.pdf (no mono TTF found; kept committed PNGs)"
+    );
   }
 }
 

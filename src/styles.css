@@ -152,43 +152,22 @@ ol {
   gap: 10px 16px;
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--foreground);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--foreground);
-  font-weight: 700;
-}
-
-.brand-sep {
-  color: var(--subtle-foreground);
-  font-weight: 400;
-}
-
-.brand-path {
-  color: var(--muted-foreground);
-  font-weight: 400;
-}
-
 .nav {
   width: 100%;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 10px 14px;
+  justify-content: space-between;
+  gap: 10px 16px;
   font-size: 12px;
+}
+
+.nav-links,
+.nav-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
 }
 
 .nav a,
@@ -257,8 +236,12 @@ ol {
     align-items: center;
   }
   .nav {
-    width: auto;
-    justify-content: flex-end;
+    width: 100%;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .nav-links,
+  .nav-controls {
     gap: 16px;
   }
   .band-inner {
@@ -632,65 +615,260 @@ ol {
   max-width: 100%;
 }
 
-/* Experience ledger — full-width table-like rows */
-.ledger {
-  border-top: 1px solid var(--border);
+/* Compressed CV band */
+.cv-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
 }
 
-.ledger-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px 24px;
-  padding: 20px 0;
+.cv-download-btn {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.cv-sheet {
+  border: 1px solid var(--border);
+  background-color: var(--background);
+}
+
+.cv-block {
+  padding: 18px 20px;
   border-bottom: 1px solid var(--border);
 }
 
-@media (min-width: 768px) {
-  .ledger-row {
-    grid-template-columns: 220px 260px minmax(0, 1fr);
-    align-items: start;
-  }
+.cv-block-bottom {
+  border-bottom: 0;
 }
 
-@media (min-width: 1200px) {
-  .ledger-row {
-    grid-template-columns: 240px 300px minmax(0, 1fr);
-  }
+.cv-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
 }
 
-.ledger-period {
+.cv-block-title {
   font-size: 12px;
-  color: var(--muted-foreground);
-}
-
-.ledger-location {
-  display: block;
-  margin-top: 2px;
-  color: var(--subtle-foreground);
-  font-size: 12px;
-}
-
-.ledger-role {
-  font-size: 14px;
   font-weight: 700;
   color: var(--foreground);
 }
 
-.ledger-org {
+/* Compact Experience Ledger */
+.cv-ledger {
+  border-top: 1px solid var(--border);
+}
+
+.cv-ledger-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px 24px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cv-ledger-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .cv-ledger-row {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.cv-ledger-period {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.cv-ledger-location {
   display: block;
-  font-size: 13px;
-  color: var(--muted-foreground);
-  margin-top: 2px;
+  color: var(--subtle-foreground);
+  font-size: 11px;
 }
 
-.ledger-desc {
-  font-size: 13px;
-  color: var(--muted-foreground);
-  max-width: 76ch;
+.cv-ledger-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-/* Skills & Languages full-width grid */
-.matrix-grid {
+.cv-ledger-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.cv-ledger-role {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.cv-ledger-sep {
+  color: var(--subtle-foreground);
+  font-size: 12px;
+}
+
+.cv-ledger-org {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.cv-ledger-desc {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+/* Compressed 2-column split inside CV: Skills/Languages | Education/Volunteering */
+.cv-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 1024px) {
+  .cv-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cv-pane {
+  min-width: 0;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cv-pane:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+  .cv-pane {
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+  }
+  .cv-pane:last-child {
+    border-right: 0;
+  }
+}
+
+.cv-pane-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cv-pane-divider {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.cv-kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cv-kv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@media (min-width: 640px) {
+  .cv-kv-row {
+    grid-template-columns: 155px minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.cv-kv-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.cv-kv-value {
+  color: var(--muted-foreground);
+}
+
+.cv-inline-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12.5px;
+}
+
+.cv-inline-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--foreground);
+}
+
+.cv-inline-tag strong {
+  font-weight: 600;
+}
+
+.cv-inline-tag-level {
+  font-size: 12px;
+  color: var(--subtle-foreground);
+}
+
+.cv-compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cv-compact-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cv-compact-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.cv-compact-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.cv-compact-date {
+  font-size: 11.5px;
+  color: var(--subtle-foreground);
+}
+
+.cv-compact-sub {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+/* Compact Certifications grid inside CV */
+.cv-certs-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   border-top: 1px solid var(--border);
@@ -698,52 +876,36 @@ ol {
 }
 
 @media (min-width: 768px) {
-  .matrix-grid {
+  .cv-certs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1200px) {
-  .matrix-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (min-width: 1280px) {
+  .cv-certs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.matrix-cell {
+.cv-cert-card {
   min-width: 0;
+  overflow-wrap: anywhere;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  padding: 20px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 6px;
 }
 
+/* Shared grid & controls (Contact + Certifications) */
 .matrix-title {
   font-size: 13px;
   font-weight: 700;
   color: var(--foreground);
 }
 
-.matrix-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-}
-
-.matrix-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.matrix-muted {
-  color: var(--subtle-foreground);
-  font-size: 12px;
-}
-
-/* Two-column full-width split for Education + Volunteering */
 .split-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -770,38 +932,6 @@ ol {
   }
 }
 
-.pane-list {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.pane-item-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 16px;
-  align-items: baseline;
-}
-
-.pane-item-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--foreground);
-}
-
-.pane-item-date {
-  font-size: 12px;
-  color: var(--subtle-foreground);
-}
-
-.pane-item-sub {
-  font-size: 13px;
-  color: var(--muted-foreground);
-  margin-top: 2px;
-}
-
-/* Certifications grid */
 .cert-controls {
   display: flex;
   align-items: center;
@@ -830,39 +960,8 @@ ol {
   border-color: var(--foreground);
 }
 
-.certs-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border-top: 1px solid var(--border);
-  border-left: 1px solid var(--border);
-}
-
-@media (min-width: 768px) {
-  .certs-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1280px) {
-  .certs-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.cert-card {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .cert-name {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--foreground);
 }
@@ -871,8 +970,8 @@ ol {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 6px 12px;
-  font-size: 12px;
+  gap: 4px 12px;
+  font-size: 11.5px;
   color: var(--muted-foreground);
 }
 
