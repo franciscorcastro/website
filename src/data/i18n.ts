@@ -19,7 +19,6 @@ export interface UiCopy {
     themeDark: string;
   };
   hero: {
-    openToLabel: string;
     viewProjects: string;
   };
   copy: {
@@ -32,7 +31,6 @@ export interface UiCopy {
     projectSingular: string;
     projectPlural: string;
     experienceTitle: string;
-    experienceMeta: string;
     skillsTitle: string;
     skillsMeta: string;
     educationTitle: string;
@@ -49,6 +47,7 @@ export interface UiCopy {
     contactOpenToTitle: string;
   };
   projects: {
+    highlightsTitle: string;
     deepDiveLink: string;
     backToPortfolio: string;
     backToAllProjects: string;
@@ -128,7 +127,6 @@ export const uiCopy: Record<Locale, UiCopy> = {
       themeDark: "theme: dark"
     },
     hero: {
-      openToLabel: "open to:",
       viewProjects: "view projects"
     },
     copy: {
@@ -141,7 +139,6 @@ export const uiCopy: Record<Locale, UiCopy> = {
       projectSingular: "project",
       projectPlural: "projects",
       experienceTitle: "Experience",
-      experienceMeta: "2020 – present",
       skillsTitle: "Skills & Languages",
       skillsMeta: "ai · data engineering · systems · 4 languages",
       educationTitle: "Education & Volunteering",
@@ -159,6 +156,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       contactOpenToTitle: "Open to"
     },
     projects: {
+      highlightsTitle: "key capabilities",
       deepDiveLink: "deep dive →",
       backToPortfolio: "← back to portfolio",
       backToAllProjects: "← back to all projects",
@@ -236,7 +234,6 @@ export const uiCopy: Record<Locale, UiCopy> = {
       themeDark: "tema: escuro"
     },
     hero: {
-      openToLabel: "disponível para:",
       viewProjects: "ver projetos"
     },
     copy: {
@@ -249,7 +246,6 @@ export const uiCopy: Record<Locale, UiCopy> = {
       projectSingular: "projeto",
       projectPlural: "projetos",
       experienceTitle: "Experiência",
-      experienceMeta: "2020 – presente",
       skillsTitle: "Competências e Idiomas",
       skillsMeta: "ia · engenharia de dados · sistemas · 4 idiomas",
       educationTitle: "Formação e Voluntariado",
@@ -267,6 +263,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       contactOpenToTitle: "Disponível para"
     },
     projects: {
+      highlightsTitle: "principais funcionalidades",
       deepDiveLink: "explorar →",
       backToPortfolio: "← voltar ao portefólio",
       backToAllProjects: "← voltar a todos os projetos",

@@ -28,11 +28,55 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function createExternalIcon(href: string): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "ext-icon");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+
+  const path = document.createElementNS(SVG_NS, "path");
+  let host = "";
+  try {
+    host = new URL(href).hostname.toLowerCase();
+  } catch {
+    host = "";
+  }
+
+  if (host === "github.com" || host.endsWith(".github.com")) {
+    svg.setAttribute("fill", "currentColor");
+    path.setAttribute(
+      "d",
+      "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+    );
+  } else if (host === "linkedin.com" || host.endsWith(".linkedin.com")) {
+    svg.setAttribute("fill", "currentColor");
+    path.setAttribute(
+      "d",
+      "M13.6 0H2.4C1.08 0 0 1.08 0 2.4v11.2C0 14.92 1.08 16 2.4 16h11.2c1.32 0 2.4-1.08 2.4-2.4V2.4C16 1.08 14.92 0 13.6 0ZM5.02 13.4H2.66V5.98h2.36v7.42ZM3.84 4.95a1.37 1.37 0 1 1 0-2.74 1.37 1.37 0 0 1 0 2.74Zm9.56 8.45h-2.36V9.79c0-.86-.02-1.97-1.2-1.97-1.2 0-1.39.94-1.39 1.91v3.67H6.1V5.98h2.26v1.01h.03c.32-.6 1.09-1.23 2.24-1.23 2.39 0 2.83 1.57 2.83 3.62v4.02h-.06Z"
+    );
+  } else {
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.5");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("d", "M6 3.5H3.5v9h9V10M9.5 3.5h3v3M7.5 8.5l5-5");
+  }
+
+  svg.appendChild(path);
+  return svg;
+}
+
 function externalLink(href: string, label: string, className?: string): HTMLAnchorElement {
-  const a = el("a", className, label);
+  const classes = className ? `${className} ext-link` : "ext-link";
+  const a = el("a", classes);
   a.href = href;
   a.target = "_blank";
   a.rel = "noreferrer";
+  a.appendChild(createExternalIcon(href));
+  a.appendChild(el("span", undefined, label));
   return a;
 }
 
@@ -537,16 +581,13 @@ function renderHero(): void {
 
   const headlineEl = document.getElementById("hero-headline");
   const locEl = document.getElementById("hero-location");
-  const handleEl = document.getElementById("hero-handle");
   const cmdEl = document.getElementById("hero-cmd-text");
   const bioEl = document.getElementById("hero-bio");
-  const heroOpenToEl = document.getElementById("hero-open-to");
   const heroViewProjectsEl = document.getElementById("hero-view-projects");
   const heroEmailEl = document.getElementById("hero-email-link") as HTMLAnchorElement | null;
 
   if (headlineEl) headlineEl.textContent = profile.headline;
   if (locEl) locEl.textContent = profile.location;
-  if (handleEl) handleEl.textContent = `@${profile.handle}`;
   if (cmdEl) cmdEl.textContent = profile.quickCmd;
   if (heroViewProjectsEl) heroViewProjectsEl.textContent = ui.hero.viewProjects;
   if (heroEmailEl) {
@@ -559,14 +600,6 @@ function renderHero(): void {
     profile.bio.forEach((paragraph) => {
       bioEl.appendChild(el("p", undefined, paragraph));
     });
-  }
-
-  if (heroOpenToEl) {
-    heroOpenToEl.textContent = "";
-    if (profile.openTo.length > 0) {
-      heroOpenToEl.appendChild(el("span", "hero-open-label", ui.hero.openToLabel));
-      heroOpenToEl.appendChild(el("span", undefined, profile.openTo.join(" · ")));
-    }
   }
 }
 
@@ -609,7 +642,7 @@ function renderProjects(): void {
       top.appendChild(el("h3", "project-name", project.name));
     }
 
-    top.appendChild(el("span", "project-meta", formatProjectMetaLine(project, resolved)));
+    top.appendChild(el("span", "project-meta-badge", formatProjectMetaLine(project, resolved)));
     main.appendChild(top);
 
     if (project.tagline) {
@@ -618,17 +651,10 @@ function renderProjects(): void {
     if (project.summary) {
       main.appendChild(el("p", "project-summary", project.summary));
     }
-    if (project.highlights.length > 0) {
-      const ul = el("ul", "project-highlights");
-      project.highlights.forEach((item) => {
-        ul.appendChild(el("li", undefined, item));
-      });
-      main.appendChild(ul);
-    }
 
     const linksRow = el("div", "project-links");
     if (project.deepDive) {
-      const diveLink = el("a", "project-deep-link", ui.projects.deepDiveLink);
+      const diveLink = el("a", "btn-primary", ui.projects.deepDiveLink);
       diveLink.href = `?project=${encodeURIComponent(project.slug)}`;
       diveLink.addEventListener("click", (e) => {
         if (!isPlainLeftClick(e)) return;
@@ -639,7 +665,7 @@ function renderProjects(): void {
     }
 
     resolveProjectLinks(project, resolved).forEach((link) => {
-      linksRow.appendChild(externalLink(link.href, link.label));
+      linksRow.appendChild(externalLink(link.href, link.label, "btn-secondary"));
     });
 
     if (linksRow.childElementCount > 0) {
@@ -647,6 +673,20 @@ function renderProjects(): void {
     }
 
     card.appendChild(main);
+
+    if (project.highlights.length > 0) {
+      const side = el("div", "project-side");
+      const box = el("div", "project-box");
+      box.appendChild(el("span", "project-box-label", ui.projects.highlightsTitle));
+      const ul = el("ul", "project-highlights-list");
+      project.highlights.forEach((item) => {
+        ul.appendChild(el("li", undefined, item));
+      });
+      box.appendChild(ul);
+      side.appendChild(box);
+      card.appendChild(side);
+    }
+
     projectsGrid.appendChild(card);
   });
 }
@@ -655,11 +695,9 @@ function renderExperience(): void {
   const ui = getUi();
   const profile = getProfile();
   const expHeading = document.getElementById("experience-heading-text");
-  const expMeta = document.getElementById("experience-meta");
   const expLedger = document.getElementById("experience-ledger");
 
   if (expHeading) expHeading.textContent = ui.sections.experienceTitle;
-  if (expMeta) expMeta.textContent = ui.sections.experienceMeta;
   if (!expLedger) return;
   expLedger.textContent = "";
 
