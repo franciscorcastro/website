@@ -1,11 +1,21 @@
 import "./styles.css";
-import { profile } from "./data/profile";
-import { projects } from "./data/projects";
+import { uiCopy } from "./data/i18n";
+import { profilesByLocale } from "./data/profile";
+import { projectsByLocale } from "./data/projects";
 import githubMetaRaw from "./data/github-meta.json";
-import type { GithubMetaMap, GithubRepoMeta, Project } from "./types";
+import type { GithubMetaMap, GithubRepoMeta, Locale, Project } from "./types";
 
-const DEFAULT_TITLE = "Francisco Castro — Systems & Data Analyst";
 const githubMeta = githubMetaRaw as GithubMetaMap;
+
+let currentLocale: Locale = (() => {
+  try {
+    return localStorage.getItem("portfolio-lang") === "pt" ? "pt" : "en";
+  } catch {
+    return "en";
+  }
+})();
+
+let showAllCerts = false;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -36,6 +46,18 @@ function isPlainLeftClick(event: MouseEvent): boolean {
   );
 }
 
+function getProfile() {
+  return profilesByLocale[currentLocale];
+}
+
+function getProjects() {
+  return projectsByLocale[currentLocale];
+}
+
+function getUi() {
+  return uiCopy[currentLocale];
+}
+
 /* Theme toggle */
 const themeToggle = document.getElementById("theme-toggle") as HTMLButtonElement | null;
 
@@ -45,7 +67,9 @@ function isDarkTheme(): boolean {
 
 function syncThemeLabel(): void {
   if (!themeToggle) return;
-  themeToggle.textContent = isDarkTheme() ? "theme: dark" : "theme: light";
+  const ui = getUi();
+  themeToggle.textContent = isDarkTheme() ? ui.nav.themeDark : ui.nav.themeLight;
+  themeToggle.setAttribute("aria-label", ui.nav.themeToggleAria);
 }
 
 function toggleTheme(): "light" | "dark" {
@@ -59,9 +83,46 @@ function toggleTheme(): "light" | "dark" {
   return isDark ? "dark" : "light";
 }
 
-syncThemeLabel();
 themeToggle?.addEventListener("click", () => {
   toggleTheme();
+});
+
+/* Language toggle (default EN) */
+const langToggle = document.getElementById("lang-toggle") as HTMLButtonElement | null;
+
+function syncLangToggle(): void {
+  if (!langToggle) return;
+  const ui = getUi();
+  langToggle.textContent = "";
+  const enSpan = el("span", currentLocale === "en" ? "lang-opt is-active" : "lang-opt", "EN");
+  const sepSpan = el("span", "lang-sep", "/");
+  const ptSpan = el("span", currentLocale === "pt" ? "lang-opt is-active" : "lang-opt", "PT");
+  langToggle.appendChild(enSpan);
+  langToggle.appendChild(sepSpan);
+  langToggle.appendChild(ptSpan);
+  langToggle.setAttribute("aria-label", ui.nav.langToggleAria);
+}
+
+function setLocale(next: Locale): void {
+  if (next === currentLocale) return;
+  currentLocale = next;
+  document.documentElement.lang = next;
+  try {
+    localStorage.setItem("portfolio-lang", next);
+  } catch {
+    // ignore storage failures in restricted contexts
+  }
+  renderAll();
+}
+
+function toggleLocale(): Locale {
+  const next: Locale = currentLocale === "en" ? "pt" : "en";
+  setLocale(next);
+  return next;
+}
+
+langToggle?.addEventListener("click", () => {
+  toggleLocale();
 });
 
 /* Copy helpers */
@@ -79,10 +140,11 @@ function attachCopyHandler(button: HTMLElement, getText: () => string): void {
   button.addEventListener("click", () => {
     const text = getText();
     void copyText(text).then((ok) => {
-      button.textContent = ok ? "copied" : "unsupported";
+      const ui = getUi();
+      button.textContent = ok ? ui.copy.copied : ui.copy.unsupported;
       if (ok) button.setAttribute("data-copied", "true");
       window.setTimeout(() => {
-        button.textContent = "copy";
+        button.textContent = getUi().copy.copy;
         button.removeAttribute("data-copied");
       }, 1600);
     });
@@ -98,15 +160,11 @@ document.querySelectorAll<HTMLElement>("[data-copy-target]").forEach((btn) => {
   });
 });
 
-/* Live GitHub metadata resolution */
+/* Live GitHub metadata resolution (version & license only) */
 interface ResolvedProjectMeta {
   version: string;
   license: string;
-  stars: number | null;
-  forks: number | null;
-  pushedDate: string | null;
   latestUrl: string | null;
-  htmlUrl: string | null;
   raw: GithubRepoMeta | undefined;
 }
 
@@ -115,67 +173,28 @@ function resolveProjectMeta(project: Project): ResolvedProjectMeta {
   return {
     version: meta?.latestTag ?? project.version,
     license: meta?.license ?? project.license,
-    stars: meta ? meta.stars : null,
-    forks: meta ? meta.forks : null,
-    pushedDate: meta?.pushedAt ? meta.pushedAt.slice(0, 10) : null,
     latestUrl: meta?.latestUrl ?? null,
-    htmlUrl: meta?.htmlUrl ?? null,
     raw: meta
   };
 }
 
 function formatProjectMetaLine(project: Project, resolved: ResolvedProjectMeta): string {
-  return [
-    resolved.version,
-    project.language,
-    resolved.license,
-    resolved.stars !== null ? `${resolved.stars}★` : null,
-    resolved.pushedDate ? `updated ${resolved.pushedDate}` : null,
-    project.status
-  ]
+  return [resolved.version, project.language, resolved.license]
     .filter(Boolean)
     .join(" · ");
 }
 
 function resolveProjectLinks(project: Project, resolved: ResolvedProjectMeta) {
   return project.links.map((link) => {
-    if (link.label.startsWith("release") && resolved.latestUrl) {
+    if (link.href.includes("/releases/tag/") && resolved.latestUrl) {
+      const releasePrefix = currentLocale === "pt" ? "versão" : "release";
       return {
-        label: `release ${resolved.version}`,
+        label: `${releasePrefix} ${resolved.version}`,
         href: resolved.latestUrl
       };
     }
     return link;
   });
-}
-
-/* Hero */
-const headlineEl = document.getElementById("hero-headline");
-const locEl = document.getElementById("hero-location");
-const handleEl = document.getElementById("hero-handle");
-const cmdEl = document.getElementById("hero-cmd-text");
-const bioEl = document.getElementById("hero-bio");
-const heroOpenToEl = document.getElementById("hero-open-to");
-const heroEmailEl = document.getElementById("hero-email-link") as HTMLAnchorElement | null;
-
-if (headlineEl) headlineEl.textContent = profile.headline;
-if (locEl) locEl.textContent = profile.location;
-if (handleEl) handleEl.textContent = `@${profile.handle}`;
-if (cmdEl) cmdEl.textContent = profile.quickCmd;
-if (heroEmailEl) {
-  heroEmailEl.textContent = profile.email;
-  heroEmailEl.href = `mailto:${profile.email}`;
-}
-
-if (bioEl) {
-  profile.bio.forEach((paragraph) => {
-    bioEl.appendChild(el("p", undefined, paragraph));
-  });
-}
-
-if (heroOpenToEl && profile.openTo.length > 0) {
-  heroOpenToEl.appendChild(el("span", "hero-open-label", "open to:"));
-  heroOpenToEl.appendChild(el("span", undefined, profile.openTo.join(" · ")));
 }
 
 /* Routing: Home vs ?project=<slug> deep-dive */
@@ -188,52 +207,22 @@ function getActiveProjectSlug(): string | null {
   return slug ? slug : null;
 }
 
-function buildInstallBox(project: Project): HTMLElement {
-  const box = el("div", "project-box");
-  box.appendChild(el("span", "project-box-label", project.installLabel ?? "install"));
-
-  if (project.installCmd) {
-    const cmd = project.installCmd;
-    const cmdBar = el("div", "cmd-bar");
-    const code = el("code");
-    code.appendChild(el("span", "cmd-prompt", "$"));
-    code.appendChild(el("span", undefined, cmd));
-    cmdBar.appendChild(code);
-
-    const copyBtn = el("button", "copy-btn", "copy");
-    copyBtn.type = "button";
-    attachCopyHandler(copyBtn, () => cmd);
-    cmdBar.appendChild(copyBtn);
-    box.appendChild(cmdBar);
-  }
-
-  if (project.installNote) {
-    box.appendChild(el("p", "project-meta", project.installNote));
-  }
-
-  return box;
-}
-
-function buildPreviewBox(previewLines: string[]): HTMLElement {
-  const previewBox = el("div", "project-box");
-  previewBox.appendChild(el("span", "project-box-label", "session preview"));
-  previewBox.appendChild(el("pre", "code-block", previewLines.join("\n")));
-  return previewBox;
-}
-
 function renderProjectDetail(slug: string): void {
   if (!detailView) return;
   detailView.textContent = "";
 
-  const project = projects.find((p) => p.slug === slug);
+  const ui = getUi();
+  const profile = getProfile();
+  const projectList = getProjects();
+  const project = projectList.find((p) => p.slug === slug);
 
   if (!project) {
-    document.title = `Project not found — ${profile.name}`;
+    document.title = `${ui.projects.notFoundTitle(slug)} — ${profile.name}`;
     const band = el("section", "band");
     const inner = el("div", "band-inner");
 
     const crumb = el("div", "detail-crumb");
-    const backLink = el("a", "detail-back", "← back to portfolio");
+    const backLink = el("a", "detail-back", ui.projects.backToPortfolio);
     backLink.href = window.location.pathname;
     backLink.addEventListener("click", (e) => {
       if (!isPlainLeftClick(e)) return;
@@ -241,13 +230,11 @@ function renderProjectDetail(slug: string): void {
       navigateHome();
     });
     crumb.appendChild(backLink);
-    crumb.appendChild(el("span", "section-meta", `projects / ${slug}`));
+    crumb.appendChild(el("span", "section-meta", `${ui.projects.crumbPrefix} / ${slug}`));
     inner.appendChild(crumb);
 
-    inner.appendChild(el("h1", "hero-title", `Project "${slug}" not found`));
-    inner.appendChild(
-      el("p", "project-summary", "No matching project entry exists in src/data/projects.ts.")
-    );
+    inner.appendChild(el("h1", "hero-title", ui.projects.notFoundTitle(slug)));
+    inner.appendChild(el("p", "project-summary", ui.projects.notFoundBody));
     band.appendChild(inner);
     detailView.appendChild(band);
     return;
@@ -261,7 +248,7 @@ function renderProjectDetail(slug: string): void {
   const headInner = el("div", "band-inner");
 
   const crumb = el("div", "detail-crumb");
-  const backLink = el("a", "detail-back", "← back to portfolio");
+  const backLink = el("a", "detail-back", ui.projects.backToPortfolio);
   backLink.href = window.location.pathname;
   backLink.addEventListener("click", (e) => {
     if (!isPlainLeftClick(e)) return;
@@ -269,7 +256,7 @@ function renderProjectDetail(slug: string): void {
     navigateHome("projects");
   });
   crumb.appendChild(backLink);
-  crumb.appendChild(el("span", "section-meta", `projects / ${project.slug}`));
+  crumb.appendChild(el("span", "section-meta", `${ui.projects.crumbPrefix} / ${project.slug}`));
   headInner.appendChild(crumb);
 
   const kicker = el("div", "hero-kicker");
@@ -279,16 +266,6 @@ function renderProjectDetail(slug: string): void {
   kicker.appendChild(el("span", undefined, project.language));
   kicker.appendChild(el("span", undefined, "·"));
   kicker.appendChild(el("span", undefined, resolved.license));
-  if (resolved.stars !== null) {
-    kicker.appendChild(el("span", undefined, "·"));
-    kicker.appendChild(el("span", undefined, `${resolved.stars}★`));
-  }
-  if (resolved.pushedDate) {
-    kicker.appendChild(el("span", undefined, "·"));
-    kicker.appendChild(el("span", undefined, `pushed ${resolved.pushedDate}`));
-  }
-  kicker.appendChild(el("span", undefined, "·"));
-  kicker.appendChild(el("span", undefined, project.status));
   headInner.appendChild(kicker);
 
   headInner.appendChild(el("h1", "hero-title", project.name));
@@ -314,46 +291,29 @@ function renderProjectDetail(slug: string): void {
   headBand.appendChild(headInner);
   detailView.appendChild(headBand);
 
-  /* Band 2: Stack / Specs & Install / Preview */
-  if (
-    (project.deepDive && project.deepDive.stack.length > 0) ||
-    project.installCmd ||
-    project.previewLines
-  ) {
+  /* Band 2: Stack / Specifications */
+  if (project.deepDive && project.deepDive.stack.length > 0) {
     const specBand = el("section", "band");
     const specInner = el("div", "band-inner");
 
     const specHead = el("div", "section-head");
     const specTitle = el("h2", "section-title");
     specTitle.appendChild(el("span", "section-index", "01"));
-    specTitle.appendChild(el("span", undefined, "Specifications & Quickstart"));
+    specTitle.appendChild(el("span", undefined, ui.projects.specsTitle));
     specHead.appendChild(specTitle);
     if (project.repo) {
       specHead.appendChild(el("span", "section-meta", project.repo));
     }
     specInner.appendChild(specHead);
 
-    if (project.deepDive && project.deepDive.stack.length > 0) {
-      const stackGrid = el("div", "stack-grid");
-      project.deepDive.stack.forEach((row) => {
-        const cell = el("div", "stack-cell");
-        cell.appendChild(el("span", "stack-label", row.label));
-        cell.appendChild(el("span", "stack-value", row.value));
-        stackGrid.appendChild(cell);
-      });
-      specInner.appendChild(stackGrid);
-    }
-
-    if (project.installCmd || project.installNote || project.previewLines) {
-      const boxes = el("div", "detail-boxes");
-      if (project.installCmd || project.installNote) {
-        boxes.appendChild(buildInstallBox(project));
-      }
-      if (project.previewLines && project.previewLines.length > 0) {
-        boxes.appendChild(buildPreviewBox(project.previewLines));
-      }
-      specInner.appendChild(boxes);
-    }
+    const stackGrid = el("div", "stack-grid");
+    project.deepDive.stack.forEach((row) => {
+      const cell = el("div", "stack-cell");
+      cell.appendChild(el("span", "stack-label", row.label));
+      cell.appendChild(el("span", "stack-value", row.value));
+      stackGrid.appendChild(cell);
+    });
+    specInner.appendChild(stackGrid);
 
     specBand.appendChild(specInner);
     detailView.appendChild(specBand);
@@ -367,10 +327,10 @@ function renderProjectDetail(slug: string): void {
     const archHead = el("div", "section-head");
     const archTitle = el("h2", "section-title");
     archTitle.appendChild(el("span", "section-index", "02"));
-    archTitle.appendChild(el("span", undefined, "Architecture & Design"));
+    archTitle.appendChild(el("span", undefined, ui.projects.archTitle));
     archHead.appendChild(archTitle);
     archHead.appendChild(
-      el("span", "section-meta", `${project.deepDive.sections.length} notes`)
+      el("span", "section-meta", ui.projects.notesCount(project.deepDive.sections.length))
     );
     archInner.appendChild(archHead);
 
@@ -410,7 +370,7 @@ function renderProjectDetail(slug: string): void {
   const capHead = el("div", "section-head");
   const capTitle = el("h2", "section-title");
   capTitle.appendChild(el("span", "section-index", "03"));
-  capTitle.appendChild(el("span", undefined, "Capabilities"));
+  capTitle.appendChild(el("span", undefined, ui.projects.capabilitiesTitle));
   capHead.appendChild(capTitle);
   capInner.appendChild(capHead);
 
@@ -423,7 +383,7 @@ function renderProjectDetail(slug: string): void {
   }
 
   const returnRow = el("div", "detail-return");
-  const bottomBack = el("a", "btn-secondary", "← back to all projects");
+  const bottomBack = el("a", "btn-secondary", ui.projects.backToAllProjects);
   bottomBack.href = `${window.location.pathname}#projects`;
   bottomBack.addEventListener("click", (e) => {
     if (!isPlainLeftClick(e)) return;
@@ -439,6 +399,7 @@ function renderProjectDetail(slug: string): void {
 
 function syncRouteView(scrollTarget?: string): void {
   const slug = getActiveProjectSlug();
+  const ui = getUi();
 
   if (slug) {
     if (homeView) homeView.hidden = true;
@@ -455,7 +416,7 @@ function syncRouteView(scrollTarget?: string): void {
     detailView.textContent = "";
   }
   if (homeView) homeView.hidden = false;
-  document.title = DEFAULT_TITLE;
+  document.title = ui.pageTitle;
 
   if (scrollTarget) {
     const target = document.getElementById(scrollTarget);
@@ -521,17 +482,112 @@ document.querySelectorAll<HTMLAnchorElement>("[data-project-slug]").forEach((anc
   });
 });
 
-/* Projects Grid */
-const projectsGrid = document.getElementById("projects-grid");
-const projectsMeta = document.getElementById("projects-meta");
+/* Render functions */
+function renderChrome(): void {
+  const ui = getUi();
+  document.documentElement.lang = currentLocale;
+  const descMeta = document.querySelector('meta[name="description"]');
+  if (descMeta) descMeta.setAttribute("content", ui.pageDescription);
 
-if (projectsMeta) {
-  const noun = projects.length === 1 ? "project" : "projects";
-  projectsMeta.textContent = `${projects.length} ${noun} · live GitHub metadata`;
+  const navMap: Record<string, string> = {
+    projects: ui.nav.projects,
+    experience: ui.nav.experience,
+    skills: ui.nav.skills,
+    education: ui.nav.education,
+    certifications: ui.nav.certifications,
+    contact: ui.nav.contact
+  };
+  document.querySelectorAll<HTMLAnchorElement>(".nav a[data-nav-section]").forEach((a) => {
+    const key = a.getAttribute("data-nav-section");
+    if (key && navMap[key]) a.textContent = navMap[key];
+  });
+
+  const cmdTrigger = document.getElementById("cmd-palette-trigger");
+  if (cmdTrigger) cmdTrigger.setAttribute("aria-label", ui.nav.cmdPaletteAria);
+
+  syncLangToggle();
+  syncThemeLabel();
+
+  document.querySelectorAll<HTMLElement>("[data-copy-target]").forEach((btn) => {
+    if (btn.getAttribute("data-copied") !== "true") {
+      btn.textContent = ui.copy.copy;
+    }
+  });
+
+  const footerLoc = document.getElementById("footer-location-line");
+  const footerTop = document.getElementById("footer-top-link");
+  const footerProjects = document.getElementById("footer-projects-link");
+  const footerContact = document.getElementById("footer-contact-link");
+  const footerEmail = document.getElementById("footer-email-link") as HTMLAnchorElement | null;
+  const profile = getProfile();
+
+  if (footerLoc) footerLoc.textContent = ui.footer.locationLine;
+  if (footerTop) footerTop.textContent = ui.footer.top;
+  if (footerProjects) footerProjects.textContent = ui.footer.projects;
+  if (footerContact) footerContact.textContent = ui.footer.contact;
+  if (footerEmail) {
+    footerEmail.textContent = profile.email;
+    footerEmail.href = `mailto:${profile.email}`;
+  }
 }
 
-if (projectsGrid) {
-  projects.forEach((project) => {
+function renderHero(): void {
+  const ui = getUi();
+  const profile = getProfile();
+
+  const headlineEl = document.getElementById("hero-headline");
+  const locEl = document.getElementById("hero-location");
+  const handleEl = document.getElementById("hero-handle");
+  const cmdEl = document.getElementById("hero-cmd-text");
+  const bioEl = document.getElementById("hero-bio");
+  const heroOpenToEl = document.getElementById("hero-open-to");
+  const heroViewProjectsEl = document.getElementById("hero-view-projects");
+  const heroEmailEl = document.getElementById("hero-email-link") as HTMLAnchorElement | null;
+
+  if (headlineEl) headlineEl.textContent = profile.headline;
+  if (locEl) locEl.textContent = profile.location;
+  if (handleEl) handleEl.textContent = `@${profile.handle}`;
+  if (cmdEl) cmdEl.textContent = profile.quickCmd;
+  if (heroViewProjectsEl) heroViewProjectsEl.textContent = ui.hero.viewProjects;
+  if (heroEmailEl) {
+    heroEmailEl.textContent = profile.email;
+    heroEmailEl.href = `mailto:${profile.email}`;
+  }
+
+  if (bioEl) {
+    bioEl.textContent = "";
+    profile.bio.forEach((paragraph) => {
+      bioEl.appendChild(el("p", undefined, paragraph));
+    });
+  }
+
+  if (heroOpenToEl) {
+    heroOpenToEl.textContent = "";
+    if (profile.openTo.length > 0) {
+      heroOpenToEl.appendChild(el("span", "hero-open-label", ui.hero.openToLabel));
+      heroOpenToEl.appendChild(el("span", undefined, profile.openTo.join(" · ")));
+    }
+  }
+}
+
+function renderProjects(): void {
+  const ui = getUi();
+  const projectList = getProjects();
+  const projectsGrid = document.getElementById("projects-grid");
+  const projectsHeading = document.getElementById("projects-heading-text");
+  const projectsMeta = document.getElementById("projects-meta");
+
+  if (projectsHeading) projectsHeading.textContent = ui.sections.projectsTitle;
+  if (projectsMeta) {
+    const noun =
+      projectList.length === 1 ? ui.sections.projectSingular : ui.sections.projectPlural;
+    projectsMeta.textContent = `${projectList.length} ${noun}`;
+  }
+
+  if (!projectsGrid) return;
+  projectsGrid.textContent = "";
+
+  projectList.forEach((project) => {
     const resolved = resolveProjectMeta(project);
     const card = el("article", `project-card${project.featured ? " featured" : ""}`);
 
@@ -572,7 +628,7 @@ if (projectsGrid) {
 
     const linksRow = el("div", "project-links");
     if (project.deepDive) {
-      const diveLink = el("a", "project-deep-link", "deep dive →");
+      const diveLink = el("a", "project-deep-link", ui.projects.deepDiveLink);
       diveLink.href = `?project=${encodeURIComponent(project.slug)}`;
       diveLink.addEventListener("click", (e) => {
         if (!isPlainLeftClick(e)) return;
@@ -591,28 +647,22 @@ if (projectsGrid) {
     }
 
     card.appendChild(main);
-
-    if (project.installCmd || project.installNote || project.previewLines) {
-      const side = el("div", "project-side");
-
-      if (project.installCmd || project.installNote) {
-        side.appendChild(buildInstallBox(project));
-      }
-
-      if (project.previewLines && project.previewLines.length > 0) {
-        side.appendChild(buildPreviewBox(project.previewLines));
-      }
-
-      card.appendChild(side);
-    }
-
     projectsGrid.appendChild(card);
   });
 }
 
-/* Experience */
-const expLedger = document.getElementById("experience-ledger");
-if (expLedger) {
+function renderExperience(): void {
+  const ui = getUi();
+  const profile = getProfile();
+  const expHeading = document.getElementById("experience-heading-text");
+  const expMeta = document.getElementById("experience-meta");
+  const expLedger = document.getElementById("experience-ledger");
+
+  if (expHeading) expHeading.textContent = ui.sections.experienceTitle;
+  if (expMeta) expMeta.textContent = ui.sections.experienceMeta;
+  if (!expLedger) return;
+  expLedger.textContent = "";
+
   profile.experience.forEach((item) => {
     const row = el("article", "ledger-row");
 
@@ -634,76 +684,107 @@ if (expLedger) {
   });
 }
 
-/* Skills & Languages */
-const skillsMatrix = document.getElementById("skills-matrix");
-if (skillsMatrix) {
-  profile.skillGroups.forEach((group) => {
-    const cell = el("div", "matrix-cell");
-    cell.appendChild(el("h3", "matrix-title", group.title));
-    const ul = el("ul", "matrix-list");
-    group.items.forEach((skill) => {
-      ul.appendChild(el("li", undefined, skill));
+function renderSkills(): void {
+  const ui = getUi();
+  const profile = getProfile();
+  const skillsHeading = document.getElementById("skills-heading-text");
+  const skillsMeta = document.getElementById("skills-meta");
+  const skillsMatrix = document.getElementById("skills-matrix");
+  const languagesRow = document.getElementById("languages-row");
+
+  if (skillsHeading) skillsHeading.textContent = ui.sections.skillsTitle;
+  if (skillsMeta) skillsMeta.textContent = ui.sections.skillsMeta;
+
+  if (skillsMatrix) {
+    skillsMatrix.textContent = "";
+    profile.skillGroups.forEach((group) => {
+      const cell = el("div", "matrix-cell");
+      cell.appendChild(el("h3", "matrix-title", group.title));
+      const ul = el("ul", "matrix-list");
+      group.items.forEach((skill) => {
+        ul.appendChild(el("li", undefined, skill));
+      });
+      cell.appendChild(ul);
+      skillsMatrix.appendChild(cell);
     });
-    cell.appendChild(ul);
-    skillsMatrix.appendChild(cell);
-  });
+  }
+
+  if (languagesRow) {
+    languagesRow.textContent = "";
+    profile.languages.forEach((lang) => {
+      const cell = el("div", "matrix-cell");
+      const row = el("div", "pane-item-head");
+      row.appendChild(el("span", "matrix-title", lang.name));
+      row.appendChild(el("span", "matrix-muted", lang.level));
+      cell.appendChild(row);
+      languagesRow.appendChild(cell);
+    });
+  }
 }
 
-const languagesRow = document.getElementById("languages-row");
-if (languagesRow) {
-  profile.languages.forEach((lang) => {
-    const cell = el("div", "matrix-cell");
-    const row = el("div", "pane-item-head");
-    row.appendChild(el("span", "matrix-title", lang.name));
-    row.appendChild(el("span", "matrix-muted", lang.level));
-    cell.appendChild(row);
-    languagesRow.appendChild(cell);
-  });
+function renderEducationAndVolunteering(): void {
+  const ui = getUi();
+  const profile = getProfile();
+  const eduHeading = document.getElementById("education-heading-text");
+  const eduMeta = document.getElementById("education-meta");
+  const eduPaneTitle = document.getElementById("education-pane-title");
+  const volPaneTitle = document.getElementById("volunteering-pane-title");
+  const eduList = document.getElementById("education-list");
+  const volList = document.getElementById("volunteering-list");
+
+  if (eduHeading) eduHeading.textContent = ui.sections.educationTitle;
+  if (eduMeta) eduMeta.textContent = ui.sections.educationMeta;
+  if (eduPaneTitle) eduPaneTitle.textContent = ui.sections.educationPaneTitle;
+  if (volPaneTitle) volPaneTitle.textContent = ui.sections.volunteeringPaneTitle;
+
+  if (eduList) {
+    eduList.textContent = "";
+    profile.education.forEach((edu) => {
+      const item = el("div");
+      const head = el("div", "pane-item-head");
+      head.appendChild(el("span", "pane-item-title", edu.school));
+      head.appendChild(el("span", "pane-item-date", edu.period));
+      item.appendChild(head);
+      item.appendChild(el("p", "pane-item-sub", edu.degree));
+      if (edu.note) {
+        item.appendChild(el("p", "matrix-muted", edu.note));
+      }
+      eduList.appendChild(item);
+    });
+  }
+
+  if (volList) {
+    volList.textContent = "";
+    profile.volunteering.forEach((vol) => {
+      const item = el("div");
+      const head = el("div", "pane-item-head");
+      head.appendChild(el("span", "pane-item-title", vol.org));
+      head.appendChild(el("span", "pane-item-date", vol.period));
+      item.appendChild(head);
+      item.appendChild(el("p", "pane-item-sub", vol.role));
+      if (vol.note) {
+        item.appendChild(el("p", "matrix-muted", vol.note));
+      }
+      volList.appendChild(item);
+    });
+  }
 }
 
-/* Education & Volunteering */
-const eduList = document.getElementById("education-list");
-if (eduList) {
-  profile.education.forEach((edu) => {
-    const item = el("div");
-    const head = el("div", "pane-item-head");
-    head.appendChild(el("span", "pane-item-title", edu.school));
-    head.appendChild(el("span", "pane-item-date", edu.period));
-    item.appendChild(head);
-    item.appendChild(el("p", "pane-item-sub", edu.degree));
-    if (edu.note) {
-      item.appendChild(el("p", "matrix-muted", edu.note));
-    }
-    eduList.appendChild(item);
-  });
-}
-
-const volList = document.getElementById("volunteering-list");
-if (volList) {
-  profile.volunteering.forEach((vol) => {
-    const item = el("div");
-    const head = el("div", "pane-item-head");
-    head.appendChild(el("span", "pane-item-title", vol.org));
-    head.appendChild(el("span", "pane-item-date", vol.period));
-    item.appendChild(head);
-    item.appendChild(el("p", "pane-item-sub", vol.role));
-    if (vol.note) {
-      item.appendChild(el("p", "matrix-muted", vol.note));
-    }
-    volList.appendChild(item);
-  });
-}
-
-/* Certifications */
 const certsGrid = document.getElementById("certifications-grid");
 const btnFeatured = document.getElementById("cert-filter-featured");
 const btnAll = document.getElementById("cert-filter-all");
 
-const featuredCount = profile.certifications.filter((c) => c.featured).length;
-if (btnFeatured) btnFeatured.textContent = `featured (${featuredCount})`;
-if (btnAll) btnAll.textContent = `all (${profile.certifications.length})`;
-
 function renderCertifications(showAll: boolean): void {
+  showAllCerts = showAll;
+  const ui = getUi();
+  const profile = getProfile();
+  const certsHeading = document.getElementById("certifications-heading-text");
+  if (certsHeading) certsHeading.textContent = ui.sections.certificationsTitle;
+
+  const featuredCount = profile.certifications.filter((c) => c.featured).length;
+  if (btnFeatured) btnFeatured.textContent = ui.sections.certFeatured(featuredCount);
+  if (btnAll) btnAll.textContent = ui.sections.certAll(profile.certifications.length);
+
   if (!certsGrid) return;
   certsGrid.textContent = "";
 
@@ -735,29 +816,72 @@ function renderCertifications(showAll: boolean): void {
   }
 }
 
-renderCertifications(false);
 btnFeatured?.addEventListener("click", () => renderCertifications(false));
 btnAll?.addEventListener("click", () => renderCertifications(true));
 
-/* Contact section */
-const contactStatusEl = document.getElementById("contact-status");
-const contactEmailTextEl = document.getElementById("contact-email-text");
-const contactMailtoEl = document.getElementById("contact-mailto") as HTMLAnchorElement | null;
-const contactOpenToEl = document.getElementById("contact-open-to");
-const footerEmailEl = document.getElementById("footer-email-link") as HTMLAnchorElement | null;
+function renderContact(): void {
+  const ui = getUi();
+  const profile = getProfile();
+  const contactHeading = document.getElementById("contact-heading-text");
+  const contactStatusEl = document.getElementById("contact-status");
+  const contactDirectTitleEl = document.getElementById("contact-direct-title");
+  const contactDirectNoteEl = document.getElementById("contact-direct-note");
+  const contactEmailTextEl = document.getElementById("contact-email-text");
+  const contactMailtoEl = document.getElementById("contact-mailto") as HTMLAnchorElement | null;
+  const contactOpenToTitleEl = document.getElementById("contact-open-to-title");
+  const contactOpenToEl = document.getElementById("contact-open-to");
 
-if (contactStatusEl) contactStatusEl.textContent = profile.status;
-if (contactEmailTextEl) contactEmailTextEl.textContent = profile.email;
-if (contactMailtoEl) contactMailtoEl.href = `mailto:${profile.email}`;
-if (footerEmailEl) {
-  footerEmailEl.textContent = profile.email;
-  footerEmailEl.href = `mailto:${profile.email}`;
+  if (contactHeading) contactHeading.textContent = ui.sections.contactTitle;
+  if (contactStatusEl) contactStatusEl.textContent = profile.status;
+  if (contactDirectTitleEl) contactDirectTitleEl.textContent = ui.sections.contactDirectTitle;
+  if (contactDirectNoteEl) contactDirectNoteEl.textContent = ui.sections.contactDirectNote;
+  if (contactEmailTextEl) contactEmailTextEl.textContent = profile.email;
+  if (contactMailtoEl) {
+    contactMailtoEl.textContent = ui.sections.contactSendEmail;
+    contactMailtoEl.href = `mailto:${profile.email}`;
+  }
+  if (contactOpenToTitleEl) contactOpenToTitleEl.textContent = ui.sections.contactOpenToTitle;
+
+  if (contactOpenToEl) {
+    contactOpenToEl.textContent = "";
+    profile.openTo.forEach((topic) => {
+      contactOpenToEl.appendChild(el("li", undefined, topic));
+    });
+  }
 }
 
-if (contactOpenToEl) {
-  profile.openTo.forEach((topic) => {
-    contactOpenToEl.appendChild(el("li", undefined, topic));
-  });
+function syncPaletteChrome(): void {
+  const ui = getUi();
+  const titleEl = document.getElementById("cmd-palette-title");
+  const inputEl = document.getElementById("cmd-palette-input") as HTMLInputElement | null;
+  const listEl = document.getElementById("cmd-palette-list");
+  const footHints = document.getElementById("cmd-palette-foot-hints");
+  const footShortcut = document.getElementById("cmd-palette-foot-shortcut");
+
+  if (titleEl) titleEl.textContent = ui.palette.title;
+  if (inputEl) {
+    inputEl.placeholder = ui.palette.placeholder;
+    inputEl.setAttribute("aria-label", ui.palette.searchAria);
+  }
+  if (listEl) listEl.setAttribute("aria-label", ui.palette.listAria);
+  if (footHints) footHints.textContent = ui.palette.footHints;
+  if (footShortcut) footShortcut.textContent = ui.palette.footShortcut;
+}
+
+function renderAll(): void {
+  renderChrome();
+  renderHero();
+  renderProjects();
+  renderExperience();
+  renderSkills();
+  renderEducationAndVolunteering();
+  renderCertifications(showAllCerts);
+  renderContact();
+  syncPaletteChrome();
+  syncRouteView();
+  if (isPaletteOpen()) {
+    renderPaletteList();
+  }
 }
 
 /* Command Palette (Cmd+K / Ctrl+K / /) */
@@ -781,115 +905,120 @@ let paletteFiltered: PaletteCommand[] = [];
 let previousFocus: HTMLElement | null = null;
 
 function getPaletteCommands(): PaletteCommand[] {
-  const nextTheme = isDarkTheme() ? "light" : "dark";
-  const cmds: PaletteCommand[] = [
-    ...projects
+  const ui = getUi();
+  const profile = getProfile();
+  const projectList = getProjects();
+  const featuredCount = profile.certifications.filter((c) => c.featured).length;
+  const nextTheme: "light" | "dark" = isDarkTheme() ? "light" : "dark";
+  const currentTheme: "light" | "dark" = isDarkTheme() ? "dark" : "light";
+  const nextLang: Locale = currentLocale === "en" ? "pt" : "en";
+
+  return [
+    ...projectList
       .filter((p) => Boolean(p.deepDive))
       .map((p) => {
         const resolved = resolveProjectMeta(p);
         return {
           id: `project-${p.slug}`,
-          group: "project",
-          label: `${p.name} — deep dive`,
+          group: ui.palette.groups.project,
+          label: ui.palette.cmd.deepDive(p.name),
           hint: resolved.version,
-          keywords: `${p.name} ${p.slug} ${p.language} rust windows shell`,
+          keywords: `${p.name} ${p.slug} ${p.language} rust windows shell explorar deep dive`,
           run: () => navigateToProject(p.slug)
         };
       }),
     {
       id: "nav-top",
-      group: "go",
-      label: "home / hero",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.home,
       hint: "#top",
-      keywords: "top home overview hero",
+      keywords: "top home overview hero início resumo",
       run: () => navigateHome()
     },
     {
       id: "nav-projects",
-      group: "go",
-      label: "01 projects",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.projects,
       hint: "#projects",
-      keywords: "projects fush rust",
+      keywords: "projects projetos fush rust",
       run: () => navigateHome("projects")
     },
     {
       id: "nav-experience",
-      group: "go",
-      label: "02 experience",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.experience,
       hint: "#experience",
-      keywords: "experience work properinn afacis fujitsu embassy",
+      keywords: "experience experiência work properinn afacis fujitsu embassy",
       run: () => navigateHome("experience")
     },
     {
       id: "nav-skills",
-      group: "go",
-      label: "03 skills & languages",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.skills,
       hint: "#skills",
-      keywords: "skills postgresql sql ai agents languages",
+      keywords: "skills competências idiomas postgresql sql ai agents languages",
       run: () => navigateHome("skills")
     },
     {
       id: "nav-education",
-      group: "go",
-      label: "04 education & volunteering",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.education,
       hint: "#education",
-      keywords: "education volunteering nova fcsh porto collegium",
+      keywords: "education formação voluntariado volunteering nova fcsh porto collegium",
       run: () => navigateHome("education")
     },
     {
       id: "nav-certifications",
-      group: "go",
-      label: "05 certifications",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.certifications,
       hint: "#certifications",
-      keywords: "certifications github google microsoft codecademy",
+      keywords: "certifications certificações github google microsoft codecademy",
       run: () => navigateHome("certifications")
     },
     {
       id: "nav-contact",
-      group: "go",
-      label: "06 contact",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.contact,
       hint: "#contact",
-      keywords: "contact email hire open to",
+      keywords: "contact contacto email hire open to disponível",
       run: () => navigateHome("contact")
     },
     {
       id: "action-copy-email",
-      group: "copy",
-      label: `copy email (${profile.email})`,
-      hint: "clipboard",
-      keywords: `email mail contact ${profile.email}`,
+      group: ui.palette.groups.copy,
+      label: ui.palette.cmd.copyEmail(profile.email),
+      hint: ui.palette.cmd.clipboardHint,
+      keywords: `email mail contact contacto copiar ${profile.email}`,
       run: () => {
         void copyText(profile.email);
       }
     },
-    ...projects
-      .filter((p) => Boolean(p.installCmd))
-      .map((p) => ({
-        id: `copy-install-${p.slug}`,
-        group: "copy",
-        label: `copy ${p.name} install command`,
-        hint: "clipboard",
-        keywords: `install powershell ${p.name} ${p.installCmd}`,
-        run: () => {
-          if (p.installCmd) void copyText(p.installCmd);
-        }
-      })),
+    {
+      id: "action-lang",
+      group: ui.palette.groups.lang,
+      label: ui.palette.cmd.switchLang(nextLang),
+      hint: ui.palette.cmd.currentLang(currentLocale),
+      keywords: "language idioma pt en português english translate",
+      run: () => {
+        toggleLocale();
+      }
+    },
     {
       id: "action-theme",
-      group: "theme",
-      label: `switch theme to ${nextTheme}`,
-      hint: isDarkTheme() ? "currently dark" : "currently light",
-      keywords: "theme dark light monochrome appearance",
+      group: ui.palette.groups.theme,
+      label: ui.palette.cmd.switchTheme(nextTheme),
+      hint: ui.palette.cmd.currentTheme(currentTheme),
+      keywords: "theme tema dark light claro escuro monochrome appearance",
       run: () => {
         toggleTheme();
       }
     },
     {
       id: "action-certs-all",
-      group: "view",
-      label: `show all certifications (${profile.certifications.length})`,
-      hint: "filter",
-      keywords: "certifications all list",
+      group: ui.palette.groups.view,
+      label: ui.palette.cmd.showAllCerts(profile.certifications.length),
+      hint: ui.palette.cmd.filterHint,
+      keywords: "certifications certificações all todas list",
       run: () => {
         renderCertifications(true);
         navigateHome("certifications");
@@ -897,10 +1026,10 @@ function getPaletteCommands(): PaletteCommand[] {
     },
     {
       id: "action-certs-featured",
-      group: "view",
-      label: `show featured certifications (${featuredCount})`,
-      hint: "filter",
-      keywords: "certifications featured",
+      group: ui.palette.groups.view,
+      label: ui.palette.cmd.showFeaturedCerts(featuredCount),
+      hint: ui.palette.cmd.filterHint,
+      keywords: "certifications certificações featured destaque",
       run: () => {
         renderCertifications(false);
         navigateHome("certifications");
@@ -908,24 +1037,24 @@ function getPaletteCommands(): PaletteCommand[] {
     },
     {
       id: "ext-github",
-      group: "open",
+      group: ui.palette.groups.open,
       label: `github (@${profile.handle})`,
-      hint: "external",
+      hint: ui.palette.cmd.externalHint,
       keywords: "github source repositories",
       run: () => window.open(`https://github.com/${profile.handle}`, "_blank", "noreferrer")
     },
     {
       id: "ext-linkedin",
-      group: "open",
+      group: ui.palette.groups.open,
       label: "linkedin (franciscorcastro)",
-      hint: "external",
+      hint: ui.palette.cmd.externalHint,
       keywords: "linkedin profile cv",
       run: () => window.open("https://www.linkedin.com/in/franciscorcastro/", "_blank", "noreferrer")
     },
     {
       id: "ext-llms",
-      group: "open",
-      label: "llms.txt (structured profile)",
+      group: ui.palette.groups.open,
+      label: ui.palette.cmd.llmsTxt,
       hint: "/llms.txt",
       keywords: "llms.txt markdown llm agent",
       run: () => {
@@ -933,12 +1062,11 @@ function getPaletteCommands(): PaletteCommand[] {
       }
     }
   ];
-
-  return cmds;
 }
 
 function renderPaletteList(): void {
   if (!paletteList || !paletteInput) return;
+  const ui = getUi();
   const query = paletteInput.value.trim().toLowerCase();
   const all = getPaletteCommands();
 
@@ -957,7 +1085,7 @@ function renderPaletteList(): void {
 
   if (paletteFiltered.length === 0) {
     paletteInput.removeAttribute("aria-activedescendant");
-    paletteList.appendChild(el("div", "palette-empty", "no matching commands"));
+    paletteList.appendChild(el("div", "palette-empty", ui.palette.empty));
     return;
   }
 
@@ -1108,12 +1236,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (
-    e.key === "/" &&
-    !e.metaKey &&
-    !e.ctrlKey &&
-    !e.altKey
-  ) {
+  if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
     const target = e.target;
     const isTyping =
       target instanceof HTMLInputElement ||
@@ -1127,5 +1250,5 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* Initial route render */
-syncRouteView();
+/* Initial render */
+renderAll();

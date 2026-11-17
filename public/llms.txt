@@ -25,7 +25,6 @@ A Windows-native shell delivering fish's ergonomics and scripting syntax without
 - Deep dive: https://francisco.nrio.eu/?project=fush
 - Language / License: Rust / GPL-2.0
 - GitHub: https://github.com/colherdesopa/fush (0 stars, pushed 2026-11-17)
-- Quick install: `irm https://raw.githubusercontent.com/colherdesopa/fush/main/installer/install.ps1 | iex`
 - TAB completion for builtins, functions, PATH executables, files, and per-command rules via complete
 - Language runtime with indexing, and/or blocks, cartesian concatenation, char-wise globs, and universal variables (set -U)
 - Custom prompt support via status, set_color (fish names & 256-color), prompt_pwd, fish_add_path, and fish_prompt

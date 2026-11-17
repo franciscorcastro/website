@@ -1,3 +1,5 @@
+export type Locale = "en" | "pt";
+
 export interface ExternalLink {
   label: string;
   href: string;
