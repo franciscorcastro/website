@@ -8,9 +8,15 @@ import type { PortfolioProfile } from "../types";
 export const profile: PortfolioProfile = {
   name: "Francisco Castro",
   handle: "colherdesopa",
+  email: "fc@nrio.eu",
   headline: "Systems & Data Analyst",
   location: "Porto, Portugal",
   status: "available for select work",
+  openTo: [
+    "data & PostgreSQL architecture",
+    "agentic AI workflows",
+    "advisory & open-source collaboration"
+  ],
   quickCmd: "gh repo view colherdesopa/fush",
   bio: [
     "Systems and data analyst working across database engineering, analytics, and agentic AI software in Porto, Portugal.",

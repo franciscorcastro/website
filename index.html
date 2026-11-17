@@ -10,6 +10,7 @@
     />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta property="og:title" content="Francisco Castro — Systems &amp; Data Analyst" />
     <meta
       property="og:description"
@@ -17,6 +18,17 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://francisco.nrio.eu/" />
+    <meta property="og:image" content="https://francisco.nrio.eu/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Francisco Castro — Systems & Data Analyst portfolio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Francisco Castro — Systems &amp; Data Analyst" />
+    <meta
+      name="twitter:description"
+      content="Systems & Data Analyst based in Porto, Portugal. PostgreSQL, agentic AI workflows, and Windows-native Rust tooling."
+    />
+    <meta name="twitter:image" content="https://francisco.nrio.eu/og.png" />
     <link rel="canonical" href="https://francisco.nrio.eu/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,20 +51,30 @@
     <div class="site-shell">
       <header class="topbar">
         <div class="topbar-inner">
-          <a class="brand" href="#top">
+          <a class="brand" href="#top" data-nav-home>
             <span class="brand-mark">fc</span>
             <span class="brand-sep">/</span>
             <span class="brand-path">colherdesopa</span>
           </a>
 
           <nav class="nav" aria-label="Primary navigation">
-            <a href="#projects">projects</a>
-            <a href="#experience">experience</a>
-            <a href="#skills">skills</a>
-            <a href="#education">education</a>
-            <a href="#certifications">certifications</a>
+            <a href="#projects" data-nav-section="projects">projects</a>
+            <a href="#experience" data-nav-section="experience">experience</a>
+            <a href="#skills" data-nav-section="skills">skills</a>
+            <a href="#education" data-nav-section="education">education</a>
+            <a href="#certifications" data-nav-section="certifications">certifications</a>
+            <a href="#contact" data-nav-section="contact">contact</a>
             <a href="https://github.com/colherdesopa" target="_blank" rel="noreferrer">github</a>
             <a href="https://www.linkedin.com/in/franciscorcastro/" target="_blank" rel="noreferrer">linkedin</a>
+            <button
+              id="cmd-palette-trigger"
+              class="theme-toggle cmd-trigger"
+              type="button"
+              aria-label="Open command palette (Ctrl+K or Cmd+K)"
+              aria-haspopup="dialog"
+            >
+              cmd+k
+            </button>
             <button
               id="theme-toggle"
               class="theme-toggle"
@@ -66,170 +88,273 @@
       </header>
 
       <main id="top">
-        <!-- Hero -->
-        <section class="band" aria-labelledby="hero-heading">
-          <div class="band-inner">
-            <div class="hero-content">
-              <div class="hero-kicker">
-                <span class="status-dot" aria-hidden="true"></span>
-                <strong id="hero-headline">Systems &amp; Data Analyst</strong>
-                <span>&middot;</span>
-                <span id="hero-location">Porto, Portugal</span>
-                <span>&middot;</span>
-                <span id="hero-handle">@colherdesopa</span>
-              </div>
+        <div id="home-view">
+          <!-- Hero -->
+          <section class="band" aria-labelledby="hero-heading">
+            <div class="band-inner">
+              <div class="hero-content">
+                <div class="hero-kicker">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <strong id="hero-headline">Systems &amp; Data Analyst</strong>
+                  <span>&middot;</span>
+                  <span id="hero-location">Porto, Portugal</span>
+                  <span>&middot;</span>
+                  <span id="hero-handle">@colherdesopa</span>
+                </div>
 
-              <h1 id="hero-heading" class="hero-title">Francisco Castro</h1>
+                <h1 id="hero-heading" class="hero-title">Francisco Castro</h1>
 
-              <div id="hero-bio" class="hero-bio"></div>
+                <div id="hero-bio" class="hero-bio"></div>
 
-              <div class="hero-actions">
-                <a class="btn-primary" href="#projects">view projects</a>
-                <a
-                  class="btn-secondary"
-                  href="https://github.com/colherdesopa"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  github.com/colherdesopa
-                </a>
-                <a
-                  class="btn-secondary"
-                  href="https://www.linkedin.com/in/franciscorcastro/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  linkedin
-                </a>
-              </div>
+                <div id="hero-open-to" class="hero-open-to"></div>
 
-              <div class="cmd-bar hero-cmd">
-                <code>
-                  <span class="cmd-prompt" aria-hidden="true">$</span>
-                  <span id="hero-cmd-text">gh repo view colherdesopa/fush</span>
-                </code>
-                <button
-                  class="copy-btn"
-                  type="button"
-                  data-copy-target="hero-cmd-text"
-                >
-                  copy
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+                <div class="hero-actions">
+                  <a class="btn-primary" href="#projects">view projects</a>
+                  <a id="hero-email-link" class="btn-secondary" href="mailto:fc@nrio.eu">fc@nrio.eu</a>
+                  <a
+                    class="btn-secondary"
+                    href="https://github.com/colherdesopa"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    github.com/colherdesopa
+                  </a>
+                  <a
+                    class="btn-secondary"
+                    href="https://www.linkedin.com/in/franciscorcastro/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    linkedin
+                  </a>
+                </div>
 
-        <!-- Projects -->
-        <section id="projects" class="band" aria-labelledby="projects-heading">
-          <div class="band-inner">
-            <div class="section-head">
-              <h2 id="projects-heading" class="section-title">
-                <span class="section-index">01</span>
-                <span>Projects</span>
-              </h2>
-              <span id="projects-meta" class="section-meta">1 seeded &middot; edit src/data/projects.ts to add more</span>
-            </div>
-            <div id="projects-grid" class="projects-grid"></div>
-          </div>
-        </section>
-
-        <!-- Experience -->
-        <section id="experience" class="band" aria-labelledby="experience-heading">
-          <div class="band-inner">
-            <div class="section-head">
-              <h2 id="experience-heading" class="section-title">
-                <span class="section-index">02</span>
-                <span>Experience</span>
-              </h2>
-              <span id="experience-meta" class="section-meta">2020 – present</span>
-            </div>
-            <div id="experience-ledger" class="ledger"></div>
-          </div>
-        </section>
-
-        <!-- Skills & Languages -->
-        <section id="skills" class="band" aria-labelledby="skills-heading">
-          <div class="band-inner">
-            <div class="section-head">
-              <h2 id="skills-heading" class="section-title">
-                <span class="section-index">03</span>
-                <span>Skills &amp; Languages</span>
-              </h2>
-              <span class="section-meta">ai &middot; data engineering &middot; systems &middot; 4 languages</span>
-            </div>
-            <div id="skills-matrix" class="matrix-grid"></div>
-            <div id="languages-row" class="matrix-grid" style="border-top: 0;"></div>
-          </div>
-        </section>
-
-        <!-- Education & Volunteering -->
-        <section id="education" class="band" aria-labelledby="education-heading">
-          <div class="band-inner">
-            <div class="section-head">
-              <h2 id="education-heading" class="section-title">
-                <span class="section-index">04</span>
-                <span>Education &amp; Volunteering</span>
-              </h2>
-              <span class="section-meta">nova fcsh &middot; universidade do porto &middot; collegium civitas</span>
-            </div>
-            <div class="split-grid">
-              <div class="split-pane">
-                <h3 class="matrix-title" style="margin-bottom: 18px;">Education</h3>
-                <div id="education-list" class="pane-list"></div>
-              </div>
-              <div class="split-pane">
-                <h3 class="matrix-title" style="margin-bottom: 18px;">Volunteering</h3>
-                <div id="volunteering-list" class="pane-list"></div>
+                <div class="cmd-bar hero-cmd">
+                  <code>
+                    <span class="cmd-prompt" aria-hidden="true">$</span>
+                    <span id="hero-cmd-text">gh repo view colherdesopa/fush</span>
+                  </code>
+                  <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target="hero-cmd-text"
+                  >
+                    copy
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Certifications -->
-        <section id="certifications" class="band" aria-labelledby="certifications-heading">
-          <div class="band-inner">
-            <div class="section-head">
-              <h2 id="certifications-heading" class="section-title">
-                <span class="section-index">05</span>
-                <span>Certifications</span>
-              </h2>
-              <div class="cert-controls">
-                <button
-                  id="cert-filter-featured"
-                  class="filter-btn"
-                  type="button"
-                  aria-pressed="true"
-                >
-                  featured
-                </button>
-                <button
-                  id="cert-filter-all"
-                  class="filter-btn"
-                  type="button"
-                  aria-pressed="false"
-                >
-                  all
-                </button>
+          <!-- Projects -->
+          <section id="projects" class="band" aria-labelledby="projects-heading">
+            <div class="band-inner">
+              <div class="section-head">
+                <h2 id="projects-heading" class="section-title">
+                  <span class="section-index">01</span>
+                  <span>Projects</span>
+                </h2>
+                <span id="projects-meta" class="section-meta">1 seeded &middot; edit src/data/projects.ts to add more</span>
+              </div>
+              <div id="projects-grid" class="projects-grid"></div>
+            </div>
+          </section>
+
+          <!-- Experience -->
+          <section id="experience" class="band" aria-labelledby="experience-heading">
+            <div class="band-inner">
+              <div class="section-head">
+                <h2 id="experience-heading" class="section-title">
+                  <span class="section-index">02</span>
+                  <span>Experience</span>
+                </h2>
+                <span id="experience-meta" class="section-meta">2020 &ndash; present</span>
+              </div>
+              <div id="experience-ledger" class="ledger"></div>
+            </div>
+          </section>
+
+          <!-- Skills & Languages -->
+          <section id="skills" class="band" aria-labelledby="skills-heading">
+            <div class="band-inner">
+              <div class="section-head">
+                <h2 id="skills-heading" class="section-title">
+                  <span class="section-index">03</span>
+                  <span>Skills &amp; Languages</span>
+                </h2>
+                <span class="section-meta">ai &middot; data engineering &middot; systems &middot; 4 languages</span>
+              </div>
+              <div id="skills-matrix" class="matrix-grid"></div>
+              <div id="languages-row" class="matrix-grid" style="border-top: 0;"></div>
+            </div>
+          </section>
+
+          <!-- Education & Volunteering -->
+          <section id="education" class="band" aria-labelledby="education-heading">
+            <div class="band-inner">
+              <div class="section-head">
+                <h2 id="education-heading" class="section-title">
+                  <span class="section-index">04</span>
+                  <span>Education &amp; Volunteering</span>
+                </h2>
+                <span class="section-meta">nova fcsh &middot; universidade do porto &middot; collegium civitas</span>
+              </div>
+              <div class="split-grid">
+                <div class="split-pane">
+                  <h3 class="matrix-title" style="margin-bottom: 18px;">Education</h3>
+                  <div id="education-list" class="pane-list"></div>
+                </div>
+                <div class="split-pane">
+                  <h3 class="matrix-title" style="margin-bottom: 18px;">Volunteering</h3>
+                  <div id="volunteering-list" class="pane-list"></div>
+                </div>
               </div>
             </div>
-            <div id="certifications-grid" class="certs-grid"></div>
-          </div>
-        </section>
+          </section>
+
+          <!-- Certifications -->
+          <section id="certifications" class="band" aria-labelledby="certifications-heading">
+            <div class="band-inner">
+              <div class="section-head">
+                <h2 id="certifications-heading" class="section-title">
+                  <span class="section-index">05</span>
+                  <span>Certifications</span>
+                </h2>
+                <div class="cert-controls">
+                  <button
+                    id="cert-filter-featured"
+                    class="filter-btn"
+                    type="button"
+                    aria-pressed="true"
+                  >
+                    featured
+                  </button>
+                  <button
+                    id="cert-filter-all"
+                    class="filter-btn"
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    all
+                  </button>
+                </div>
+              </div>
+              <div id="certifications-grid" class="certs-grid"></div>
+            </div>
+          </section>
+
+          <!-- Contact -->
+          <section id="contact" class="band" aria-labelledby="contact-heading">
+            <div class="band-inner">
+              <div class="section-head">
+                <h2 id="contact-heading" class="section-title">
+                  <span class="section-index">06</span>
+                  <span>Contact</span>
+                </h2>
+                <span id="contact-status" class="section-meta">available for select work</span>
+              </div>
+
+              <div class="split-grid">
+                <div class="split-pane contact-pane">
+                  <h3 class="matrix-title">Direct email</h3>
+                  <p class="contact-note">
+                    Fastest way to reach me regarding data architecture, agentic workflows, or tooling.
+                  </p>
+                  <div class="cmd-bar">
+                    <code>
+                      <span class="cmd-prompt" aria-hidden="true">$</span>
+                      <span id="contact-email-text">fc@nrio.eu</span>
+                    </code>
+                    <button
+                      class="copy-btn"
+                      type="button"
+                      data-copy-target="contact-email-text"
+                    >
+                      copy
+                    </button>
+                  </div>
+                  <div class="contact-actions">
+                    <a id="contact-mailto" class="btn-primary" href="mailto:fc@nrio.eu">send email</a>
+                    <a
+                      class="btn-secondary"
+                      href="https://github.com/colherdesopa"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      github
+                    </a>
+                    <a
+                      class="btn-secondary"
+                      href="https://www.linkedin.com/in/franciscorcastro/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      linkedin
+                    </a>
+                    <a class="btn-secondary" href="/llms.txt">llms.txt</a>
+                  </div>
+                </div>
+
+                <div class="split-pane contact-pane">
+                  <h3 class="matrix-title">Open to</h3>
+                  <ul id="contact-open-to" class="contact-open-list"></ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Project deep-dive view (?project=<slug>) -->
+        <div id="project-detail-view" hidden></div>
       </main>
 
       <footer class="site-footer">
         <div class="footer-inner">
           <span>Francisco Castro &middot; Porto, Portugal</span>
           <div class="footer-links">
-            <a href="#top">top</a>
-            <a href="#projects">projects</a>
-            <a href="https://github.com/colherdesopa/fush" target="_blank" rel="noreferrer">fush</a>
+            <a href="#top" data-nav-home>top</a>
+            <a href="#projects" data-nav-section="projects">projects</a>
+            <a href="#contact" data-nav-section="contact">contact</a>
+            <a id="footer-email-link" href="mailto:fc@nrio.eu">fc@nrio.eu</a>
+            <a href="?project=fush" data-project-slug="fush">fush</a>
             <a href="https://github.com/colherdesopa" target="_blank" rel="noreferrer">github</a>
             <a href="https://www.linkedin.com/in/franciscorcastro/" target="_blank" rel="noreferrer">linkedin</a>
+            <a href="/llms.txt">llms.txt</a>
           </div>
         </div>
       </footer>
+    </div>
+
+    <!-- Command Palette Modal -->
+    <div id="cmd-palette" class="palette-backdrop" hidden>
+      <div
+        class="palette"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cmd-palette-title"
+      >
+        <div class="palette-head">
+          <span id="cmd-palette-title" class="sr-only">Command palette</span>
+          <span class="palette-prompt" aria-hidden="true">&gt;</span>
+          <input
+            id="cmd-palette-input"
+            class="palette-input"
+            type="text"
+            placeholder="type a command, section, or project..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search commands"
+            aria-controls="cmd-palette-list"
+            aria-autocomplete="list"
+          />
+          <button id="cmd-palette-close" class="palette-esc" type="button">esc</button>
+        </div>
+        <div id="cmd-palette-list" class="palette-list" role="listbox" aria-label="Commands"></div>
+        <div class="palette-foot">
+          <span>&uarr;&darr; navigate &middot; enter run &middot; esc close</span>
+          <span>ctrl/cmd+k or /</span>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

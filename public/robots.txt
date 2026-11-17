@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://francisco.nrio.eu/sitemap.xml
+# llms.txt: https://francisco.nrio.eu/llms.txt

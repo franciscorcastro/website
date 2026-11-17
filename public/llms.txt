@@ -1,0 +1,64 @@
+# Francisco Castro (@colherdesopa)
+
+> Systems & Data Analyst based in Porto, Portugal. Working across database engineering, analytics, agentic AI software, and Windows-native Rust CLI tooling.
+
+- Website: https://francisco.nrio.eu/
+- Email: fc@nrio.eu
+- GitHub: https://github.com/colherdesopa
+- LinkedIn: https://www.linkedin.com/in/franciscorcastro/
+- Open to: data & PostgreSQL architecture, agentic AI workflows, advisory & open-source collaboration
+
+## Bio
+
+Systems and data analyst working across database engineering, analytics, and agentic AI software in Porto, Portugal.
+
+At ProperInn, I help design and implement data structures and AI-backed software solutions for logistics and transportation companies. Outside client work, I build developer and CLI tooling in Rust such as fush.
+
+## Projects
+
+### fush (v0.2.6)
+
+Friendly Unleashed Shell — fish-like syntax, Windows-native, written in Rust.
+
+A Windows-native shell delivering fish's ergonomics and scripting syntax without Cygwin, MSYS2, or WSL. Built around CreateProcess and ConPTY for native Windows startup speed and direct process spawning.
+
+- Deep dive: https://francisco.nrio.eu/?project=fush
+- Language / License: Rust / GPL-2.0
+- GitHub: https://github.com/colherdesopa/fush (0 stars, pushed 2026-11-17)
+- Quick install: `irm https://raw.githubusercontent.com/colherdesopa/fush/main/installer/install.ps1 | iex`
+- TAB completion for builtins, functions, PATH executables, files, and per-command rules via complete
+- Language runtime with indexing, and/or blocks, cartesian concatenation, char-wise globs, and universal variables (set -U)
+- Custom prompt support via status, set_color (fish names & 256-color), prompt_pwd, fish_add_path, and fish_prompt
+- Permission-gated profiles (--profile NAME) with fail-closed allow-lists for external commands and file writes
+- Signed-off release channel with fush.exe, Inno Setup installer, SHA256SUMS, and built-in update command
+
+## Experience
+
+- **Systems Analyst**, ProperInn (Aug 2024 – Present · Porto, Portugal): Designing scalable PostgreSQL data structures, indexing and normalization strategies, and AI-focused software workflows for logistics and transportation clients.
+- **Analytics Consultant**, AFACIS (Aug 2024 – Present · Barcelona, Spain): Analytical consulting and data-driven decision support.
+- **Service Desk Agent**, Fujitsu Portugal (Sep 2023 – Jul 2024 · Braga, Portugal): Technical incident triage, troubleshooting, and multilingual user support across enterprise IT environments.
+- **Curricular Intern (19.6 / 20)**, Embassy of Portugal in Athens (Oct 2022 – Apr 2023 · Athens, Greece): Daily political and macroeconomic reporting (in coordination with AICEP), consular administration, cultural programming, diplomatic representation, cloud workflow transition, telephone routing redesign, and a consular productivity monitoring system.
+- **Porto Ambassador**, SPEAK - Share your world! (Oct 2020 – Sep 2022 · Porto, Portugal): Community coordination and intercultural exchange facilitation in Porto.
+- **Treasurer**, NERI-UP (Oct 2020 – Oct 2021 · Porto, Portugal): Financial management and budgeting for the University of Porto International Relations student society.
+
+## Skills & Languages
+
+- **AI & Agents**: Agentic AI Development, Retrieval-Augmented Generation (RAG), Generative AI & Prompt Engineering, Google Gemini
+- **Data & Databases**: PostgreSQL & Database Design, SQL, Power Query & Tableau, Statistical & Exploratory Analysis, Data Cleaning & Visualization
+- **Systems & Tooling**: Software Systems Analysis, Rust (CLI & Windows tooling), GitHub & Cloud Computing, Microsoft 365 & Excel
+- **Domain & Delivery**: Transport & Logistics Systems, Business Consulting, Project & Priority Management, Diplomacy & Academic Writing
+- **Languages**: Portuguese (Native / Bilingual), English (Native / Bilingual), French (Professional), Spanish (Professional)
+
+## Education
+
+- **NOVA FCSH** — MSc in Political Science & International Relations (2021 – 2023). Thesis internship completed at the Embassy of Portugal in Athens.
+- **Universidade do Porto** — Bachelor's Degree (Licenciatura) (2018 – 2021). Additional coursework completed in Spring 2021.
+- **Collegium Civitas** — ERASMUS Exchange (Feb 2020 – Jun 2020). Warsaw, Poland.
+
+## Featured Certifications
+
+- GitHub Certified: Agentic AI Developer — Microsoft / GitHub (Jul 2026 – Jul 2027) · https://learn.microsoft.com/api/credentials/share/en-us/FranciscoNabaisRio-1558/6D88FC8D64D509BA?sharingId=57B2F61B23E0BF65
+- Design Databases With PostgreSQL — Codecademy (Oct 2025) · https://www.codecademy.com/profiles/innfastro/certificates/5f64e3b492de0000131ecbe0
+- Google 5-Day Gen AI Intensive — Kaggle (Apr 2025) · https://www.kaggle.com/certification/badges/franciscorcastro/96
+- Intermediate Python — DataCamp (Jan 2025) · https://www.datacamp.com/completed/statement-of-accomplishment/course/8ffb91de6d4902a24dcb186631f22e71a7ff5727
+- Google Data Analytics Specialization — Google / Coursera (Jul 2024) · https://www.coursera.org/account/accomplishments/specialization/8CNJN3PWJ9HP

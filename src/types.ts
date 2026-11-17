@@ -3,9 +3,23 @@ export interface ExternalLink {
   href: string;
 }
 
+export interface ProjectDeepDiveSection {
+  title: string;
+  body: string[];
+  bullets?: string[];
+  code?: string;
+}
+
+export interface ProjectDeepDive {
+  overview: string;
+  stack: { label: string; value: string }[];
+  sections: ProjectDeepDiveSection[];
+}
+
 export interface Project {
   slug: string;
   name: string;
+  repo?: string;
   featured: boolean;
   version: string;
   language: string;
@@ -19,7 +33,24 @@ export interface Project {
   installNote?: string;
   previewLines?: string[];
   links: ExternalLink[];
+  deepDive?: ProjectDeepDive;
 }
+
+export interface GithubRepoMeta {
+  repo: string;
+  stars: number;
+  forks: number;
+  pushedAt: string;
+  defaultBranch: string;
+  license: string | null;
+  latestTag: string | null;
+  latestPublishedAt: string | null;
+  latestUrl: string | null;
+  htmlUrl: string;
+  fetchedAt: string;
+}
+
+export type GithubMetaMap = Record<string, GithubRepoMeta>;
 
 export interface ExperienceItem {
   period: string;
@@ -65,9 +96,11 @@ export interface CertificationItem {
 export interface PortfolioProfile {
   name: string;
   handle: string;
+  email: string;
   headline: string;
   location: string;
   status: string;
+  openTo: string[];
   quickCmd: string;
   bio: string[];
   links: ExternalLink[];
