@@ -334,8 +334,14 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
   /* Experience */
   y = drawSectionHeader(labels.experience, LEFT, WIDTH, y);
   for (const exp of p.experience) {
+    const titleText = `${exp.role} — ${exp.org}`;
     const rightMeta = `${exp.period} · ${exp.location}`;
-    doc.font(FONT_BOLD).fontSize(8.6).fillColor(INK).text(`${exp.role} — ${exp.org}`, LEFT, y, {
+    doc.font(FONT_BOLD).fontSize(8.6);
+    const titleH = doc.heightOfString(titleText, { width: WIDTH - 195 });
+    doc.font(FONT_REGULAR).fontSize(7.8);
+    const metaH = doc.heightOfString(rightMeta, { width: 195 });
+
+    doc.font(FONT_BOLD).fontSize(8.6).fillColor(INK).text(titleText, LEFT, y, {
       width: WIDTH - 195
     });
     doc
@@ -343,15 +349,15 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
       .fontSize(7.8)
       .fillColor(INK_MUTED)
       .text(rightMeta, LEFT + WIDTH - 195, y + 0.5, { width: 195, align: "right" });
-    y += 11.5;
+    y += Math.max(titleH, metaH) + 2;
 
     doc.font(FONT_REGULAR).fontSize(8).fillColor(INK_SEC);
     const descH = doc.heightOfString(exp.description, { width: WIDTH, lineGap: 1.3 });
     doc.text(exp.description, LEFT, y, { width: WIDTH, lineGap: 1.3 });
-    y += descH + 7;
+    y += descH + 6.5;
   }
 
-  y += 4;
+  y += 3;
 
   /* Projects */
   y = drawSectionHeader(labels.projects, LEFT, WIDTH, y);
@@ -361,6 +367,8 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
     const headerLeft = `${proj.name} (${version} · ${proj.language} · ${proj.license})`;
     const repoLink = meta?.htmlUrl ?? proj.links[0]?.href;
 
+    doc.font(FONT_BOLD).fontSize(8.6);
+    const headH = doc.heightOfString(headerLeft, { width: WIDTH - 175 });
     doc.font(FONT_BOLD).fontSize(8.6).fillColor(INK).text(headerLeft, LEFT, y, {
       width: WIDTH - 175
     });
@@ -375,13 +383,13 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
           link: repoLink
         });
     }
-    y += 11.5;
+    y += headH + 2;
 
     const projBody = `${proj.tagline} ${proj.summary}`;
     doc.font(FONT_REGULAR).fontSize(8).fillColor(INK_SEC);
     const bodyH = doc.heightOfString(projBody, { width: WIDTH, lineGap: 1.3 });
     doc.text(projBody, LEFT, y, { width: WIDTH, lineGap: 1.3 });
-    y += bodyH + 10;
+    y += bodyH + 9;
   }
 
   /* Two columns: Left (Skills + Languages) | Right (Education + Volunteering) */
@@ -403,10 +411,10 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
     });
     doc.font(FONT_REGULAR).fontSize(7.9);
     const h = doc.heightOfString(line, { width: colW, lineGap: 1.2 });
-    leftY += h + 4.5;
+    leftY = Math.max(leftY + h, doc.y) + 4;
   }
 
-  leftY += 6;
+  leftY += 5;
   leftY = drawSectionHeader(labels.languages, colLeftX, colW, leftY);
   const langLine = p.languages.map((l) => `${l.name} (${l.level})`).join(" · ");
   doc.font(FONT_REGULAR).fontSize(7.9).fillColor(INK_SEC);
@@ -416,6 +424,11 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
 
   let rightY = drawSectionHeader(labels.education, colRightX, colW, y);
   for (const edu of p.education) {
+    doc.font(FONT_BOLD).fontSize(8);
+    const schoolH = doc.heightOfString(edu.school, { width: colW - 86 });
+    doc.font(FONT_REGULAR).fontSize(7.5);
+    const periodH = doc.heightOfString(edu.period, { width: 86 });
+
     doc.font(FONT_BOLD).fontSize(8).fillColor(INK).text(edu.school, colRightX, rightY, {
       width: colW - 86
     });
@@ -424,17 +437,23 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
       .fontSize(7.5)
       .fillColor(INK_MUTED)
       .text(edu.period, colRightX + colW - 86, rightY, { width: 86, align: "right" });
-    rightY += 10.5;
+    rightY += Math.max(schoolH, periodH) + 1.5;
+
     const sub = edu.note ? `${edu.degree} — ${edu.note}` : edu.degree;
     doc.font(FONT_REGULAR).fontSize(7.6).fillColor(INK_SEC);
     const subH = doc.heightOfString(sub, { width: colW, lineGap: 1.2 });
     doc.text(sub, colRightX, rightY, { width: colW, lineGap: 1.2 });
-    rightY += subH + 5;
+    rightY += subH + 4.5;
   }
 
-  rightY += 4;
+  rightY += 3;
   rightY = drawSectionHeader(labels.volunteering, colRightX, colW, rightY);
   for (const vol of p.volunteering) {
+    doc.font(FONT_BOLD).fontSize(7.9);
+    const orgH = doc.heightOfString(vol.org, { width: colW - 86 });
+    doc.font(FONT_REGULAR).fontSize(7.4);
+    const periodH = doc.heightOfString(vol.period, { width: 86 });
+
     doc.font(FONT_BOLD).fontSize(7.9).fillColor(INK).text(vol.org, colRightX, rightY, {
       width: colW - 86
     });
@@ -443,15 +462,16 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
       .fontSize(7.4)
       .fillColor(INK_MUTED)
       .text(vol.period, colRightX + colW - 86, rightY, { width: 86, align: "right" });
-    rightY += 10.5;
+    rightY += Math.max(orgH, periodH) + 1.5;
+
     const volSub = vol.note ? `${vol.role} — ${vol.note}` : vol.role;
     doc.font(FONT_REGULAR).fontSize(7.5).fillColor(INK_SEC);
     const volH = doc.heightOfString(volSub, { width: colW, lineGap: 1.2 });
     doc.text(volSub, colRightX, rightY, { width: colW, lineGap: 1.2 });
-    rightY += volH + 4.5;
+    rightY += volH + 4;
   }
 
-  y = Math.max(leftY, rightY) + 9;
+  y = Math.max(leftY, rightY) + 8;
 
   /* Featured Certifications */
   y = drawSectionHeader(labels.certifications, LEFT, WIDTH, y);
@@ -460,6 +480,11 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
     const rightText = cert.license
       ? `${cert.authority} · ${cert.date} · ${cert.license}`
       : `${cert.authority} · ${cert.date}`;
+    doc.font(FONT_BOLD).fontSize(7.9);
+    const nameH = doc.heightOfString(cert.name, { width: WIDTH - 235 });
+    doc.font(FONT_REGULAR).fontSize(7.5);
+    const rightH = doc.heightOfString(rightText, { width: 235 });
+
     doc.font(FONT_BOLD).fontSize(7.9).fillColor(INK).text(cert.name, LEFT, y, {
       width: WIDTH - 235,
       link: cert.url || undefined
@@ -469,7 +494,7 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
       .fontSize(7.5)
       .fillColor(INK_MUTED)
       .text(rightText, LEFT + WIDTH - 235, y, { width: 235, align: "right" });
-    y += 11.5;
+    y += Math.max(nameH, rightH) + 2.5;
   }
 
   /* Footer */
