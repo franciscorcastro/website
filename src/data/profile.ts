@@ -204,18 +204,19 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
     name: "Francisco Castro",
     handle: "colherdesopa",
     email: "fc@nrio.eu",
-    headline: "Systems & Data Analyst",
+    headline:
+      "Systems Analyst & Product Owner · Supply Chain & Transportation Technology · Blue Yonder LBS/TMS integrations · Bridging business and engineering",
     location: "Porto, Portugal",
     status: "available for select work",
     openTo: [
+      "supply chain, TMS/LBS integrations & product ownership",
       "data & PostgreSQL architecture",
-      "agentic AI workflows",
-      "advisory & open-source collaboration"
+      "agentic AI workflows & open-source collaboration"
     ],
     quickCmd: "gh repo view colherdesopa/fush",
     bio: [
-      "Systems and data analyst working across database engineering, analytics, and agentic AI software in Porto, Portugal.",
-      "At ProperInn, I help design and implement data structures and AI-backed software solutions for logistics and transportation companies. Outside client work, I build developer and CLI tooling in Rust such as fush."
+      "Systems Analyst & Product Owner working in supply chain and transportation technology in Porto, Portugal — bridging business requirements and engineering delivery.",
+      "At ProperInn, I help architect Blue Yonder LBS/TMS integrations, PostgreSQL data structures, and AI-backed software workflows for logistics and transportation companies. Outside client work, I build developer and CLI tooling in Rust such as fush."
     ],
     links: BASE_LINKS,
     experience: [
@@ -225,14 +226,15 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         role: "Systems Analyst",
         org: "ProperInn",
         description:
-          "Designing scalable PostgreSQL data structures, indexing and normalization strategies, and AI-focused software workflows for logistics and transportation clients."
+          "Designing scalable PostgreSQL data structures, indexing and normalization strategies, Blue Yonder LBS/TMS integrations, and AI-focused software workflows for supply chain and transportation clients."
       },
       {
         period: "Aug 2024 – Present",
         location: "Barcelona, Spain",
-        role: "Analytics Consultant",
+        role: "Solutions Architect",
         org: "AFACIS",
-        description: "Analytical consulting and data-driven decision support."
+        description:
+          "Solutions architecture, systems design, and technical consulting bridging business needs and engineering delivery."
       },
       {
         period: "Sep 2023 – Jul 2024",
@@ -289,18 +291,18 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         title: "Systems & Tooling",
         items: [
           "Software Systems Analysis",
+          "Blue Yonder LBS / TMS Integrations",
           "Rust (CLI & Windows tooling)",
-          "GitHub & Cloud Computing",
-          "Microsoft 365 & Excel"
+          "GitHub & Cloud Computing"
         ]
       },
       {
         title: "Domain & Delivery",
         items: [
-          "Transport & Logistics Systems",
-          "Business Consulting",
-          "Project & Priority Management",
-          "Diplomacy & Academic Writing"
+          "Supply Chain & Transportation Tech",
+          "Product Ownership & Business Alignment",
+          "Solutions Architecture & Consulting",
+          "Project & Priority Management"
         ]
       }
     ],
@@ -356,18 +358,19 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
     name: "Francisco Castro",
     handle: "colherdesopa",
     email: "fc@nrio.eu",
-    headline: "Analista de Sistemas e Dados",
+    headline:
+      "Analista de Sistemas e Product Owner · Tecnologia de Supply Chain e Transportes · Integrações Blue Yonder LBS/TMS · Ligação entre negócio e engenharia",
     location: "Porto, Portugal",
     status: "disponível para projetos selecionados",
     openTo: [
+      "supply chain, integrações TMS/LBS e product ownership",
       "arquitetura de dados e PostgreSQL",
-      "fluxos de IA agêntica",
-      "consultoria e colaboração open-source"
+      "fluxos de IA agêntica e colaboração open-source"
     ],
     quickCmd: "gh repo view colherdesopa/fush",
     bio: [
-      "Analista de sistemas e dados a trabalhar em engenharia de bases de dados, analítica e software de IA agêntica no Porto, Portugal.",
-      "Na ProperInn, ajudo a conceber e implementar estruturas de dados e soluções de software apoiadas por IA para empresas de logística e transportes. Fora do trabalho com clientes, desenvolvo ferramentas CLI e para programadores em Rust, como o fush."
+      "Analista de sistemas e Product Owner em tecnologia de supply chain e transportes no Porto, Portugal — a ligar requisitos de negócio e entrega de engenharia.",
+      "Na ProperInn, ajudo a arquitetar integrações Blue Yonder LBS/TMS, estruturas de dados em PostgreSQL e fluxos de software apoiados por IA para empresas de logística e transportes. Fora do trabalho com clientes, desenvolvo ferramentas CLI e para programadores em Rust, como o fush."
     ],
     links: BASE_LINKS,
     experience: [
@@ -377,14 +380,15 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         role: "Analista de Sistemas",
         org: "ProperInn",
         description:
-          "Conceção de estruturas de dados escaláveis em PostgreSQL, estratégias de indexação e normalização, e fluxos de software focados em IA para clientes de logística e transportes."
+          "Conceção de estruturas de dados escaláveis em PostgreSQL, estratégias de indexação e normalização, integrações Blue Yonder LBS/TMS e fluxos de software focados em IA para clientes de supply chain e transportes."
       },
       {
         period: "Ago 2024 – Presente",
         location: "Barcelona, Espanha",
-        role: "Consultor de Analítica",
+        role: "Arquiteto de Soluções",
         org: "AFACIS",
-        description: "Consultoria analítica e apoio à decisão orientada por dados."
+        description:
+          "Arquitetura de soluções, conceção de sistemas e consultoria técnica na ligação entre necessidades de negócio e entrega de engenharia."
       },
       {
         period: "Set 2023 – Jul 2024",
@@ -441,18 +445,18 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         title: "Sistemas e Ferramentas",
         items: [
           "Análise de Sistemas de Software",
+          "Integrações Blue Yonder LBS / TMS",
           "Rust (CLI e ferramentas Windows)",
-          "GitHub e Cloud Computing",
-          "Microsoft 365 e Excel"
+          "GitHub e Cloud Computing"
         ]
       },
       {
         title: "Domínio e Entrega",
         items: [
-          "Sistemas de Transportes e Logística",
-          "Consultoria de Negócio",
-          "Gestão de Projetos e Prioridades",
-          "Diplomacia e Escrita Académica"
+          "Tecnologia de Supply Chain e Transportes",
+          "Product Ownership e Alinhamento de Negócio",
+          "Arquitetura de Soluções e Consultoria",
+          "Gestão de Projetos e Prioridades"
         ]
       }
     ],

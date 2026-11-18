@@ -986,7 +986,7 @@ function getPaletteCommands(): PaletteCommand[] {
       label: ui.palette.cmd.cv,
       hint: "#cv",
       keywords:
-        "cv resume curriculum experience experiência skills competências education formação volunteering voluntariado certifications certificações languages idiomas",
+        "cv resume curriculum experience experiência skills competências education formação volunteering voluntariado certifications certificações languages idiomas product owner solutions architect blue yonder supply chain",
       run: () => navigateHome("cv")
     },
     {
@@ -994,7 +994,7 @@ function getPaletteCommands(): PaletteCommand[] {
       group: ui.palette.groups.go,
       label: ui.palette.cmd.contact,
       hint: "#contact",
-      keywords: "contact contacto email hire open to disponível",
+      keywords: "contact contacto email hire open to disponível supply chain tms lbs",
       run: () => navigateHome("contact")
     },
     {

@@ -109,9 +109,9 @@ export interface UiCopy {
 
 export const uiCopy: Record<Locale, UiCopy> = {
   en: {
-    pageTitle: "Francisco Castro — Systems & Data Analyst",
+    pageTitle: "Francisco Castro — Systems Analyst & Product Owner",
     pageDescription:
-      "Portfolio of Francisco Castro (colherdesopa) — Systems & Data Analyst based in Porto, Portugal. Building data engineering, agentic AI workflows, and Windows-native Rust tooling.",
+      "Portfolio of Francisco Castro (colherdesopa) — Systems Analyst & Product Owner based in Porto, Portugal. Supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL, agentic AI workflows, and Windows-native Rust tooling.",
     nav: {
       projects: "projects",
       cv: "cv",
@@ -152,7 +152,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       contactTitle: "Contact",
       contactDirectTitle: "Direct email",
       contactDirectNote:
-        "Fastest way to reach me regarding data architecture, agentic workflows, or tooling.",
+        "Fastest way to reach me regarding supply chain systems, integrations, data architecture, or tooling.",
       contactSendEmail: "send email",
       contactOpenToTitle: "Open to"
     },
@@ -220,9 +220,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     }
   },
   pt: {
-    pageTitle: "Francisco Castro — Analista de Sistemas e Dados",
+    pageTitle: "Francisco Castro — Analista de Sistemas e Product Owner",
     pageDescription:
-      "Portefólio de Francisco Castro (colherdesopa) — Analista de Sistemas e Dados no Porto, Portugal. Engenharia de dados, fluxos de IA agêntica e ferramentas em Rust para Windows.",
+      "Portefólio de Francisco Castro (colherdesopa) — Analista de Sistemas e Product Owner no Porto, Portugal. Tecnologia de supply chain e transportes, integrações Blue Yonder LBS/TMS, PostgreSQL, IA agêntica e ferramentas em Rust.",
     nav: {
       projects: "projetos",
       cv: "cv",
@@ -263,7 +263,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       contactTitle: "Contacto",
       contactDirectTitle: "Email direto",
       contactDirectNote:
-        "A forma mais rápida de me contactar sobre arquitetura de dados, fluxos agênticos ou ferramentas CLI.",
+        "A forma mais rápida de me contactar sobre sistemas de supply chain, integrações, arquitetura de dados ou ferramentas CLI.",
       contactSendEmail: "enviar email",
       contactOpenToTitle: "Disponível para"
     },

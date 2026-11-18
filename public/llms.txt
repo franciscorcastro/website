@@ -1,6 +1,6 @@
 # Francisco Castro (@colherdesopa)
 
-> Systems & Data Analyst based in Porto, Portugal. Working across database engineering, analytics, agentic AI software, and Windows-native Rust CLI tooling.
+> Systems Analyst & Product Owner · Supply Chain & Transportation Technology · Blue Yonder LBS/TMS integrations · Bridging business and engineering · Porto, Portugal. Working across supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL architecture, agentic AI workflows, and Windows-native Rust CLI tooling.
 
 - Website: https://francisco.nrio.eu/
 - CV (PDF, EN): https://francisco.nrio.eu/cv.pdf
@@ -8,13 +8,13 @@
 - Email: fc@nrio.eu
 - GitHub: https://github.com/colherdesopa
 - LinkedIn: https://www.linkedin.com/in/franciscorcastro/
-- Open to: data & PostgreSQL architecture, agentic AI workflows, advisory & open-source collaboration
+- Open to: supply chain, TMS/LBS integrations & product ownership, data & PostgreSQL architecture, agentic AI workflows & open-source collaboration
 
 ## Bio
 
-Systems and data analyst working across database engineering, analytics, and agentic AI software in Porto, Portugal.
+Systems Analyst & Product Owner working in supply chain and transportation technology in Porto, Portugal — bridging business requirements and engineering delivery.
 
-At ProperInn, I help design and implement data structures and AI-backed software solutions for logistics and transportation companies. Outside client work, I build developer and CLI tooling in Rust such as fush.
+At ProperInn, I help architect Blue Yonder LBS/TMS integrations, PostgreSQL data structures, and AI-backed software workflows for logistics and transportation companies. Outside client work, I build developer and CLI tooling in Rust such as fush.
 
 ## Projects
 
@@ -35,8 +35,8 @@ A Windows-native shell delivering fish's ergonomics and scripting syntax without
 
 ## Experience
 
-- **Systems Analyst**, ProperInn (Aug 2024 – Present · Porto, Portugal): Designing scalable PostgreSQL data structures, indexing and normalization strategies, and AI-focused software workflows for logistics and transportation clients.
-- **Analytics Consultant**, AFACIS (Aug 2024 – Present · Barcelona, Spain): Analytical consulting and data-driven decision support.
+- **Systems Analyst**, ProperInn (Aug 2024 – Present · Porto, Portugal): Designing scalable PostgreSQL data structures, indexing and normalization strategies, Blue Yonder LBS/TMS integrations, and AI-focused software workflows for supply chain and transportation clients.
+- **Solutions Architect**, AFACIS (Aug 2024 – Present · Barcelona, Spain): Solutions architecture, systems design, and technical consulting bridging business needs and engineering delivery.
 - **Service Desk Agent**, Fujitsu Portugal (Sep 2023 – Jul 2024 · Braga, Portugal): Technical incident triage, troubleshooting, and multilingual user support across enterprise IT environments.
 - **Curricular Intern (19.6 / 20)**, Embassy of Portugal in Athens (Oct 2022 – Apr 2023 · Athens, Greece): Daily political and macroeconomic reporting (in coordination with AICEP), consular administration, cultural programming, diplomatic representation, cloud workflow transition, telephone routing redesign, and a consular productivity monitoring system.
 - **Porto Ambassador**, SPEAK - Share your world! (Oct 2020 – Sep 2022 · Porto, Portugal): Community coordination and intercultural exchange facilitation in Porto.
@@ -46,8 +46,8 @@ A Windows-native shell delivering fish's ergonomics and scripting syntax without
 
 - **AI & Agents**: Agentic AI Development, Retrieval-Augmented Generation (RAG), Generative AI & Prompt Engineering, Google Gemini
 - **Data & Databases**: PostgreSQL & Database Design, SQL, Power Query & Tableau, Statistical & Exploratory Analysis, Data Cleaning & Visualization
-- **Systems & Tooling**: Software Systems Analysis, Rust (CLI & Windows tooling), GitHub & Cloud Computing, Microsoft 365 & Excel
-- **Domain & Delivery**: Transport & Logistics Systems, Business Consulting, Project & Priority Management, Diplomacy & Academic Writing
+- **Systems & Tooling**: Software Systems Analysis, Blue Yonder LBS / TMS Integrations, Rust (CLI & Windows tooling), GitHub & Cloud Computing
+- **Domain & Delivery**: Supply Chain & Transportation Tech, Product Ownership & Business Alignment, Solutions Architecture & Consulting, Project & Priority Management
 - **Languages**: Portuguese (Native / Bilingual), English (Native / Bilingual), French (Professional), Spanish (Professional)
 
 ## Education

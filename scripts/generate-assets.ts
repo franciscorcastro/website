@@ -47,7 +47,7 @@ function buildLlmsTxt(): string {
   lines.push(`# ${profile.name} (@${profile.handle})`);
   lines.push("");
   lines.push(
-    `> ${profile.headline} based in ${profile.location}. Working across database engineering, analytics, agentic AI software, and Windows-native Rust CLI tooling.`
+    `> ${profile.headline} · ${profile.location}. Working across supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL architecture, agentic AI workflows, and Windows-native Rust CLI tooling.`
   );
   lines.push("");
   lines.push(`- Website: ${SITE_URL}/`);
@@ -165,6 +165,7 @@ function buildOgSvg(fontFamily: string): string {
   const lead = projects[0];
   const leadMeta = lead?.repo ? githubMeta[lead.repo] : undefined;
   const leadTag = leadMeta?.latestTag ?? lead?.version ?? "v0.2.6";
+  const shortHeadline = profile.headline.split(" · ")[0] ?? profile.headline;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#ffffff" />
@@ -177,12 +178,12 @@ function buildOgSvg(fontFamily: string): string {
   <text x="1092" y="54" text-anchor="end" font-family="${fontFamily}" font-size="18" fill="#525252">francisco.nrio.eu</text>
 
   <circle cx="114" cy="176" r="5" fill="#171717" />
-  <text x="132" y="182" font-family="${fontFamily}" font-size="18" fill="#525252">${escapeXml(profile.headline)} · ${escapeXml(profile.location)}</text>
+  <text x="132" y="182" font-family="${fontFamily}" font-size="18" fill="#525252">${escapeXml(shortHeadline)} · ${escapeXml(profile.location)}</text>
 
   <text x="108" y="264" font-family="${fontFamily}" font-size="56" font-weight="700" fill="#171717">${escapeXml(profile.name)}</text>
 
-  <text x="108" y="324" font-family="${fontFamily}" font-size="22" fill="#525252">PostgreSQL &amp; data engineering, agentic AI workflows,</text>
-  <text x="108" y="358" font-family="${fontFamily}" font-size="22" fill="#525252">and Windows-native Rust CLI tooling.</text>
+  <text x="108" y="324" font-family="${fontFamily}" font-size="21" fill="#525252">Supply Chain &amp; Transportation Tech · Blue Yonder LBS/TMS,</text>
+  <text x="108" y="358" font-family="${fontFamily}" font-size="21" fill="#525252">PostgreSQL, agentic AI workflows &amp; Rust CLI tooling.</text>
 
   <rect x="108" y="416" width="984" height="76" rx="2" fill="#fafafa" stroke="#e5e5e5" stroke-width="1" />
   <text x="132" y="461" font-family="${fontFamily}" font-size="20" fill="#737373">$</text>
@@ -245,7 +246,7 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
 
   const doc = new PDFDocument({
     size: "A4",
-    margins: { top: 30, bottom: 18, left: 40, right: 40 },
+    margins: { top: 26, bottom: 16, left: 40, right: 40 },
     info: {
       Title: `${p.name} — CV`,
       Author: p.name,
@@ -273,7 +274,7 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
   const INK_MUTED = "#666666";
   const RULE = "#d4d4d4";
 
-  let y = 32;
+  let y = 26;
 
   const drawSectionHeader = (title: string, x: number, width: number, atY: number): number => {
     doc
@@ -288,16 +289,22 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
       .lineWidth(0.6)
       .strokeColor(RULE)
       .stroke();
-    return lineY + 6;
+    return lineY + 5.5;
   };
 
   /* Header */
-  doc.font(FONT_BOLD).fontSize(17).fillColor(INK).text(p.name.toUpperCase(), LEFT, y);
+  const leftHeaderWidth = WIDTH - 190;
+  const subHeaderText = `${p.headline} · ${p.location}`;
+  doc.font(FONT_BOLD).fontSize(17).fillColor(INK).text(p.name.toUpperCase(), LEFT, y, {
+    width: leftHeaderWidth
+  });
+  doc.font(FONT_REGULAR).fontSize(8.4);
+  const subHeaderH = doc.heightOfString(subHeaderText, { width: leftHeaderWidth, lineGap: 1.2 });
   doc
     .font(FONT_REGULAR)
-    .fontSize(9.2)
+    .fontSize(8.4)
     .fillColor(INK_SEC)
-    .text(`${p.headline} · ${p.location}`, LEFT, y + 20);
+    .text(subHeaderText, LEFT, y + 20, { width: leftHeaderWidth, lineGap: 1.2 });
 
   const contactItems = [
     { label: p.email, href: `mailto:${p.email}` },
@@ -312,17 +319,17 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
       .font(FONT_REGULAR)
       .fontSize(7.8)
       .fillColor(INK_SEC)
-      .text(item.label, LEFT + 260, contactY, {
-        width: WIDTH - 260,
+      .text(item.label, LEFT + WIDTH - 180, contactY, {
+        width: 180,
         align: "right",
         link: item.href
       });
     contactY += 10;
   }
 
-  y = Math.max(y + 34, contactY) + 5;
+  y = Math.max(y + 20 + subHeaderH, contactY) + 5;
   doc.moveTo(LEFT, y).lineTo(RIGHT, y).lineWidth(1).strokeColor(INK).stroke();
-  y += 9;
+  y += 8;
 
   /* Bio */
   const bioText = p.bio.join(" ");
