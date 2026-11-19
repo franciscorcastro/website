@@ -1414,6 +1414,63 @@ ol {
   color: var(--subtle-foreground);
 }
 
+/* Anchor links & sticky topbar scroll offset */
+.band[id],
+.project-card[id],
+.cv-block[id],
+.cv-pane-section[id] {
+  scroll-margin-top: 64px;
+}
+
+.cv-block-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.project-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.anchor-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--subtle-foreground);
+  font-weight: 400;
+  font-size: 12px;
+  text-decoration: none;
+  opacity: 0.45;
+  padding: 0 3px;
+  border-radius: var(--radius);
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.section-title:hover .anchor-link,
+.cv-block-title-wrap:hover .anchor-link,
+.project-name:hover .anchor-link,
+.anchor-link:hover,
+.anchor-link:focus-visible,
+.anchor-link[data-copied="true"] {
+  opacity: 1;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.sandbox-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.sandbox-standalone-link {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
 /* Screen-reader / reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   html {

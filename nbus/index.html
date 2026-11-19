@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nbus — STCP live bus arrivals · Francisco Castro</title>
+    <meta
+      name="description"
+      content="Fast, minimal live STCP bus arrivals lookup for Porto by Francisco Castro. Search by stop code or name."
+    />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="canonical" href="https://francisco.nrio.eu/nbus/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("portfolio-theme") === "dark") {
+            document.documentElement.classList.add("dark");
+          }
+          if (localStorage.getItem("portfolio-lang") === "pt") {
+            document.documentElement.lang = "pt";
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <nav class="nav" aria-label="Primary navigation">
+            <div class="nav-links">
+              <a id="nbus-brand-link" class="nbus-standalone-brand" href="/nbus/">
+                <span class="status-dot" aria-hidden="true"></span>
+                <strong>nbus</strong>
+              </a>
+              <span class="nbus-nav-sep" aria-hidden="true">/</span>
+              <span id="nbus-nav-subtitle" class="nbus-nav-meta">stcp live arrivals &middot; porto</span>
+            </div>
+            <div class="nav-controls">
+              <a id="nbus-back-link" class="theme-toggle" href="/">
+                &larr; francisco.nrio.eu
+              </a>
+              <a class="theme-toggle" href="/?project=nbus">
+                about
+              </a>
+              <button
+                id="lang-toggle"
+                class="theme-toggle lang-toggle"
+                type="button"
+                aria-label="Switch language"
+              >
+                EN / PT
+              </button>
+              <button
+                id="theme-toggle"
+                class="theme-toggle"
+                type="button"
+                aria-label="Toggle color theme"
+              >
+                theme: light
+              </button>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <main id="top" class="nbus-main-grow">
+        <section class="band nbus-band-grow" aria-labelledby="nbus-page-heading">
+          <div class="band-inner">
+            <div class="section-head">
+              <h1 id="nbus-page-heading" class="section-title">
+                <span class="section-index">01</span>
+                <span id="nbus-page-heading-text">Stop lookup</span>
+              </h1>
+              <span id="nbus-page-hint" class="section-meta">code or name &middot; press / to focus</span>
+            </div>
+            <div id="nbus-app-root"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <span id="nbus-footer-source">nbus &middot; live data via stcp.pt</span>
+          <div class="footer-links">
+            <span id="nbus-footer-keys" class="nbus-nav-meta">/ search &middot; r refresh</span>
+            <a href="/?project=nbus">project deep dive</a>
+            <a href="/">francisco.nrio.eu</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/nbus-page.ts"></script>
+  </body>
+</html>

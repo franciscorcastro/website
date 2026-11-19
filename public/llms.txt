@@ -33,6 +33,21 @@ A Windows-native shell delivering fish's ergonomics and scripting syntax without
 - Permission-gated profiles (--profile NAME) with fail-closed allow-lists for external commands and file writes
 - Signed-off release channel with fush.exe, Inno Setup installer, SHA256SUMS, and built-in update command
 
+### nbus (v0.1.0)
+
+Fast, minimal live STCP bus arrivals lookup for Porto — Go single binary + vanilla TypeScript.
+
+A lightweight web app for checking next STCP buses by stop code or stop name without heavy transit apps. Built with a zero-dependency Go backend that proxies and caches STCP's realtime API, paired with a strict TypeScript frontend you can test right here or on the dedicated /nbus/ page.
+
+- Deep dive: https://francisco.nrio.eu/?project=nbus
+- Live app: https://francisco.nrio.eu/nbus/
+- Language / License: Go / TypeScript / Private
+- Instant stop search by code (e.g. LFC, BCM1) or name (e.g. Bolhão, Casa da Música) with diacritic-aware exact-code ranking
+- Live GTFS-RT arrivals via stcp.pt with 20s auto-refresh, clear live vs scheduled status badges, and XhYmins formatting over 60 min
+- Keyboard-first UX (/ to focus, ↑↓ to pick, r to refresh), line filter pills, pinned & recent stops in localStorage, and shareable ?stop=CODE URLs
+- Zero external Go dependencies and zero runtime frontend libraries — embeds web/dist into a single ~7 MB binary via //go:embed
+- Interactive sandbox embedded in this portfolio plus a dedicated standalone route at /nbus/
+
 ## Experience
 
 - **Systems Analyst**, ProperInn (Aug 2024 – Present · Porto, Portugal): Designing scalable PostgreSQL data structures, indexing and normalization strategies, Blue Yonder LBS/TMS integrations, and AI-focused software workflows for supply chain and transportation clients.

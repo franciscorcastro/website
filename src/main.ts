@@ -3,6 +3,7 @@ import { uiCopy } from "./data/i18n";
 import { profilesByLocale } from "./data/profile";
 import { projectsByLocale } from "./data/projects";
 import githubMetaRaw from "./data/github-meta.json";
+import { mountNbusWidget, type NbusWidgetHandle } from "./nbus/widget";
 import type { GithubMetaMap, GithubRepoMeta, Locale, Project } from "./types";
 
 const githubMeta = githubMetaRaw as GithubMetaMap;
@@ -16,6 +17,7 @@ let currentLocale: Locale = (() => {
 })();
 
 let showAllCerts = false;
+let activeNbusWidget: NbusWidgetHandle | null = null;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -251,8 +253,51 @@ function getActiveProjectSlug(): string | null {
   return slug ? slug : null;
 }
 
+function bindAnchorLink(anchor: HTMLAnchorElement, targetId: string): void {
+  anchor.addEventListener("click", (e) => {
+    if (!isPlainLeftClick(e)) return;
+    e.preventDefault();
+    const url = new URL(window.location.href);
+    url.hash = targetId;
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    const target = document.getElementById(targetId);
+    target?.scrollIntoView({ behavior: "smooth" });
+    void copyText(url.toString()).then((ok) => {
+      if (!ok) return;
+      anchor.textContent = getUi().copy.copied;
+      anchor.setAttribute("data-copied", "true");
+      window.setTimeout(() => {
+        anchor.textContent = "#";
+        anchor.removeAttribute("data-copied");
+      }, 1200);
+    });
+  });
+}
+
+function createAnchorLink(targetId: string, label: string): HTMLAnchorElement {
+  const anchor = el("a", "anchor-link", "#");
+  anchor.href = `#${targetId}`;
+  anchor.setAttribute("data-anchor-id", targetId);
+  anchor.setAttribute("aria-label", getUi().projects.copyAnchorAria(label));
+  bindAnchorLink(anchor, targetId);
+  return anchor;
+}
+
+document.querySelectorAll<HTMLAnchorElement>(".anchor-link[data-anchor-id]").forEach((anchor) => {
+  const id = anchor.getAttribute("data-anchor-id");
+  if (id) bindAnchorLink(anchor, id);
+});
+
+function destroyActiveNbusWidget(): void {
+  if (activeNbusWidget) {
+    activeNbusWidget.destroy();
+    activeNbusWidget = null;
+  }
+}
+
 function renderProjectDetail(slug: string): void {
   if (!detailView) return;
+  destroyActiveNbusWidget();
   detailView.textContent = "";
 
   const ui = getUi();
@@ -319,13 +364,18 @@ function renderProjectDetail(slug: string): void {
   );
 
   const resolvedLinks = resolveProjectLinks(project, resolved);
-  if (resolvedLinks.length > 0) {
+  if (project.liveAppHref || resolvedLinks.length > 0) {
     const linksRow = el("div", "hero-actions");
+    if (project.liveAppHref) {
+      const appBtn = el("a", "btn-primary", project.liveAppLabel ?? ui.projects.tryLiveLink);
+      appBtn.href = project.liveAppHref;
+      linksRow.appendChild(appBtn);
+    }
     resolvedLinks.forEach((link, idx) => {
       const a = externalLink(
         link.href,
         link.label,
-        idx === 0 ? "btn-primary" : "btn-secondary"
+        !project.liveAppHref && idx === 0 ? "btn-primary" : "btn-secondary"
       );
       linksRow.appendChild(a);
     });
@@ -335,15 +385,54 @@ function renderProjectDetail(slug: string): void {
   headBand.appendChild(headInner);
   detailView.appendChild(headBand);
 
-  /* Band 2: Stack / Specifications */
+  let bandIndex = 1;
+  const nextIndex = () => String(bandIndex++).padStart(2, "0");
+
+  /* Optional interactive live sandbox (e.g. nbus) */
+  if (project.sandbox === "nbus") {
+    const sandboxBand = el("section", "band");
+    sandboxBand.id = "sandbox";
+    const sandboxInner = el("div", "band-inner");
+
+    const sandboxHead = el("div", "section-head");
+    const sandboxTitle = el("h2", "section-title");
+    sandboxTitle.appendChild(el("span", "section-index", nextIndex()));
+    sandboxTitle.appendChild(el("span", undefined, ui.projects.sandboxTitle));
+    sandboxTitle.appendChild(createAnchorLink("sandbox", ui.projects.sandboxTitle));
+    sandboxHead.appendChild(sandboxTitle);
+
+    const sandboxActions = el("div", "sandbox-head-actions");
+    sandboxActions.appendChild(el("span", "section-meta", ui.projects.sandboxMeta));
+    if (project.liveAppHref) {
+      const openBtn = el("a", "theme-toggle sandbox-standalone-link", ui.projects.openStandalone);
+      openBtn.href = project.liveAppHref;
+      sandboxActions.appendChild(openBtn);
+    }
+    sandboxHead.appendChild(sandboxActions);
+    sandboxInner.appendChild(sandboxHead);
+
+    const mountTarget = el("div");
+    sandboxInner.appendChild(mountTarget);
+    sandboxBand.appendChild(sandboxInner);
+    detailView.appendChild(sandboxBand);
+
+    activeNbusWidget = mountNbusWidget(mountTarget, {
+      locale: currentLocale,
+      mode: "embedded"
+    });
+  }
+
+  /* Band: Stack / Specifications */
   if (project.deepDive && project.deepDive.stack.length > 0) {
     const specBand = el("section", "band");
+    specBand.id = "specs";
     const specInner = el("div", "band-inner");
 
     const specHead = el("div", "section-head");
     const specTitle = el("h2", "section-title");
-    specTitle.appendChild(el("span", "section-index", "01"));
+    specTitle.appendChild(el("span", "section-index", nextIndex()));
     specTitle.appendChild(el("span", undefined, ui.projects.specsTitle));
+    specTitle.appendChild(createAnchorLink("specs", ui.projects.specsTitle));
     specHead.appendChild(specTitle);
     if (project.repo) {
       specHead.appendChild(el("span", "section-meta", project.repo));
@@ -363,15 +452,17 @@ function renderProjectDetail(slug: string): void {
     detailView.appendChild(specBand);
   }
 
-  /* Band 3: Architecture notes */
+  /* Band: Architecture notes */
   if (project.deepDive && project.deepDive.sections.length > 0) {
     const archBand = el("section", "band");
+    archBand.id = "architecture";
     const archInner = el("div", "band-inner");
 
     const archHead = el("div", "section-head");
     const archTitle = el("h2", "section-title");
-    archTitle.appendChild(el("span", "section-index", "02"));
+    archTitle.appendChild(el("span", "section-index", nextIndex()));
     archTitle.appendChild(el("span", undefined, ui.projects.archTitle));
+    archTitle.appendChild(createAnchorLink("architecture", ui.projects.archTitle));
     archHead.appendChild(archTitle);
     archHead.appendChild(
       el("span", "section-meta", ui.projects.notesCount(project.deepDive.sections.length))
@@ -407,14 +498,16 @@ function renderProjectDetail(slug: string): void {
     detailView.appendChild(archBand);
   }
 
-  /* Band 4: Highlights & bottom return */
+  /* Band: Highlights & bottom return */
   const capBand = el("section", "band");
+  capBand.id = "capabilities";
   const capInner = el("div", "band-inner");
 
   const capHead = el("div", "section-head");
   const capTitle = el("h2", "section-title");
-  capTitle.appendChild(el("span", "section-index", "03"));
+  capTitle.appendChild(el("span", "section-index", nextIndex()));
   capTitle.appendChild(el("span", undefined, ui.projects.capabilitiesTitle));
+  capTitle.appendChild(createAnchorLink("capabilities", ui.projects.capabilitiesTitle));
   capHead.appendChild(capTitle);
   capInner.appendChild(capHead);
 
@@ -451,10 +544,19 @@ function syncRouteView(scrollTarget?: string): void {
       detailView.hidden = false;
       renderProjectDetail(slug);
     }
+    const targetHash = scrollTarget || window.location.hash.replace(/^#/, "");
+    if (targetHash) {
+      const target = document.getElementById(targetHash);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
     window.scrollTo(0, 0);
     return;
   }
 
+  destroyActiveNbusWidget();
   if (detailView) {
     detailView.hidden = true;
     detailView.textContent = "";
@@ -462,8 +564,9 @@ function syncRouteView(scrollTarget?: string): void {
   if (homeView) homeView.hidden = false;
   document.title = ui.pageTitle;
 
-  if (scrollTarget) {
-    const target = document.getElementById(scrollTarget);
+  const targetId = scrollTarget || window.location.hash.replace(/^#/, "");
+  if (targetId) {
+    const target = document.getElementById(targetId);
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
       return;
@@ -628,12 +731,13 @@ function renderProjects(): void {
   projectList.forEach((project) => {
     const resolved = resolveProjectMeta(project);
     const card = el("article", `project-card${project.featured ? " featured" : ""}`);
+    card.id = `project-${project.slug}`;
 
     const main = el("div", "project-main");
     const top = el("div", "project-top");
 
+    const heading = el("h3", "project-name");
     if (project.deepDive) {
-      const heading = el("h3", "project-name");
       const titleLink = el("a", "project-title-link", project.name);
       titleLink.href = `?project=${encodeURIComponent(project.slug)}`;
       titleLink.addEventListener("click", (e) => {
@@ -642,10 +746,11 @@ function renderProjects(): void {
         navigateToProject(project.slug);
       });
       heading.appendChild(titleLink);
-      top.appendChild(heading);
     } else {
-      top.appendChild(el("h3", "project-name", project.name));
+      heading.appendChild(el("span", undefined, project.name));
     }
+    heading.appendChild(createAnchorLink(`project-${project.slug}`, project.name));
+    top.appendChild(heading);
 
     top.appendChild(el("span", "project-meta-badge", formatProjectMetaLine(project, resolved)));
     main.appendChild(top);
@@ -658,8 +763,17 @@ function renderProjects(): void {
     }
 
     const linksRow = el("div", "project-links");
+    if (project.liveAppHref) {
+      const liveLink = el("a", "btn-primary", project.liveAppLabel ?? ui.projects.tryLiveLink);
+      liveLink.href = project.liveAppHref;
+      linksRow.appendChild(liveLink);
+    }
     if (project.deepDive) {
-      const diveLink = el("a", "btn-primary", ui.projects.deepDiveLink);
+      const diveLink = el(
+        "a",
+        project.liveAppHref ? "btn-secondary" : "btn-primary",
+        ui.projects.deepDiveLink
+      );
       diveLink.href = `?project=${encodeURIComponent(project.slug)}`;
       diveLink.addEventListener("click", (e) => {
         if (!isPlainLeftClick(e)) return;
@@ -952,6 +1066,18 @@ function getPaletteCommands(): PaletteCommand[] {
 
   return [
     ...projectList
+      .filter((p) => Boolean(p.liveAppHref))
+      .map((p) => ({
+        id: `app-${p.slug}`,
+        group: ui.palette.groups.open,
+        label: ui.palette.cmd.openApp(p.name),
+        hint: p.liveAppHref ?? "",
+        keywords: `${p.name} ${p.slug} app live stcp bus porto sandbox experimentar`,
+        run: () => {
+          if (p.liveAppHref) window.location.href = p.liveAppHref;
+        }
+      })),
+    ...projectList
       .filter((p) => Boolean(p.deepDive))
       .map((p) => {
         const resolved = resolveProjectMeta(p);
@@ -960,7 +1086,7 @@ function getPaletteCommands(): PaletteCommand[] {
           group: ui.palette.groups.project,
           label: ui.palette.cmd.deepDive(p.name),
           hint: resolved.version,
-          keywords: `${p.name} ${p.slug} ${p.language} rust windows shell explorar deep dive`,
+          keywords: `${p.name} ${p.slug} ${p.language} ${p.tagline} explorar deep dive sandbox`,
           run: () => navigateToProject(p.slug)
         };
       }),

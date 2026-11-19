@@ -78,6 +78,9 @@ function buildLlmsTxt(): string {
     lines.push(project.summary);
     lines.push("");
     lines.push(`- Deep dive: ${SITE_URL}/?project=${encodeURIComponent(project.slug)}`);
+    if (project.liveAppHref) {
+      lines.push(`- Live app: ${SITE_URL}${project.liveAppHref}`);
+    }
     lines.push(`- Language / License: ${project.language} / ${project.license}`);
     if (meta) {
       lines.push(`- GitHub: ${meta.htmlUrl} (${meta.stars} stars, pushed ${meta.pushedAt.slice(0, 10)})`);
@@ -142,7 +145,8 @@ function buildSitemapXml(): string {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     `${SITE_URL}/`,
-    ...projects.map((p) => `${SITE_URL}/?project=${encodeURIComponent(p.slug)}`)
+    ...projects.map((p) => `${SITE_URL}/?project=${encodeURIComponent(p.slug)}`),
+    ...projects.filter((p) => Boolean(p.liveAppHref)).map((p) => `${SITE_URL}${p.liveAppHref}`)
   ];
 
   const entries = urls

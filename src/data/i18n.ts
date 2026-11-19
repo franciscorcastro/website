@@ -49,6 +49,10 @@ export interface UiCopy {
   projects: {
     highlightsTitle: string;
     deepDiveLink: string;
+    tryLiveLink: string;
+    sandboxTitle: string;
+    sandboxMeta: string;
+    openStandalone: string;
     backToPortfolio: string;
     backToAllProjects: string;
     crumbPrefix: string;
@@ -58,6 +62,7 @@ export interface UiCopy {
     archTitle: string;
     notesCount: (count: number) => string;
     capabilitiesTitle: string;
+    copyAnchorAria: (label: string) => string;
   };
   footer: {
     locationLine: string;
@@ -86,6 +91,7 @@ export interface UiCopy {
     };
     cmd: {
       deepDive: (name: string) => string;
+      openApp: (name: string) => string;
       home: string;
       projects: string;
       cv: string;
@@ -159,6 +165,10 @@ export const uiCopy: Record<Locale, UiCopy> = {
     projects: {
       highlightsTitle: "key capabilities",
       deepDiveLink: "deep dive →",
+      tryLiveLink: "try live →",
+      sandboxTitle: "Live Sandbox",
+      sandboxMeta: "interactive · stcp porto",
+      openStandalone: "open standalone (/nbus/) →",
       backToPortfolio: "← back to portfolio",
       backToAllProjects: "← back to all projects",
       crumbPrefix: "projects",
@@ -167,7 +177,8 @@ export const uiCopy: Record<Locale, UiCopy> = {
       specsTitle: "Specifications",
       archTitle: "Architecture & Design",
       notesCount: (count) => `${count} ${count === 1 ? "note" : "notes"}`,
-      capabilitiesTitle: "Capabilities"
+      capabilitiesTitle: "Capabilities",
+      copyAnchorAria: (label) => `Copy link to ${label}`
     },
     footer: {
       locationLine: "Francisco Castro · Porto, Portugal",
@@ -196,6 +207,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       },
       cmd: {
         deepDive: (name) => `${name} — deep dive`,
+        openApp: (name) => `open ${name} (standalone app)`,
         home: "home / hero",
         projects: "01 projects",
         cv: "02 cv",
@@ -270,6 +282,10 @@ export const uiCopy: Record<Locale, UiCopy> = {
     projects: {
       highlightsTitle: "principais funcionalidades",
       deepDiveLink: "explorar →",
+      tryLiveLink: "experimentar →",
+      sandboxTitle: "Sandbox ao vivo",
+      sandboxMeta: "interativo · stcp porto",
+      openStandalone: "abrir app dedicada (/nbus/) →",
       backToPortfolio: "← voltar ao portefólio",
       backToAllProjects: "← voltar a todos os projetos",
       crumbPrefix: "projetos",
@@ -278,7 +294,8 @@ export const uiCopy: Record<Locale, UiCopy> = {
       specsTitle: "Especificações",
       archTitle: "Arquitetura e Design",
       notesCount: (count) => `${count} ${count === 1 ? "nota" : "notas"}`,
-      capabilitiesTitle: "Funcionalidades"
+      capabilitiesTitle: "Funcionalidades",
+      copyAnchorAria: (label) => `Copiar link para ${label}`
     },
     footer: {
       locationLine: "Francisco Castro · Porto, Portugal",
@@ -307,6 +324,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
       },
       cmd: {
         deepDive: (name) => `${name} — explorar`,
+        openApp: (name) => `abrir ${name} (app dedicada)`,
         home: "início / resumo",
         projects: "01 projetos",
         cv: "02 cv",

@@ -34,6 +34,9 @@ export interface Project {
   installCmd?: string;
   installNote?: string;
   previewLines?: string[];
+  liveAppHref?: string;
+  liveAppLabel?: string;
+  sandbox?: "nbus";
   links: ExternalLink[];
   deepDive?: ProjectDeepDive;
 }

@@ -77,6 +77,68 @@ export const projectsByLocale: Record<Locale, Project[]> = {
           }
         ]
       }
+    },
+    {
+      slug: "nbus",
+      name: "nbus",
+      featured: true,
+      version: "v0.1.0",
+      language: "Go / TypeScript",
+      license: "Private",
+      status: "active",
+      tagline: "Fast, minimal live STCP bus arrivals lookup for Porto — Go single binary + vanilla TypeScript.",
+      summary:
+        "A lightweight web app for checking next STCP buses by stop code or stop name without heavy transit apps. Built with a zero-dependency Go backend that proxies and caches STCP's realtime API, paired with a strict TypeScript frontend you can test right here or on the dedicated /nbus/ page.",
+      highlights: [
+        "Instant stop search by code (e.g. LFC, BCM1) or name (e.g. Bolhão, Casa da Música) with diacritic-aware exact-code ranking",
+        "Live GTFS-RT arrivals via stcp.pt with 20s auto-refresh, clear live vs scheduled status badges, and XhYmins formatting over 60 min",
+        "Keyboard-first UX (/ to focus, ↑↓ to pick, r to refresh), line filter pills, pinned & recent stops in localStorage, and shareable ?stop=CODE URLs",
+        "Zero external Go dependencies and zero runtime frontend libraries — embeds web/dist into a single ~7 MB binary via //go:embed",
+        "Interactive sandbox embedded in this portfolio plus a dedicated standalone route at /nbus/"
+      ],
+      liveAppHref: "/nbus/",
+      liveAppLabel: "try live →",
+      sandbox: "nbus",
+      links: [],
+      deepDive: {
+        overview:
+          "Checking when the next STCP bus arrives in Porto shouldn't require loading a map-heavy mobile app or digging through slow web tables. nbus boils the workflow down to one search box: type a stop code or name, hit Enter, and read live arrivals immediately.",
+        stack: [
+          { label: "backend", value: "Go stdlib net/http + //go:embed (0 external deps)" },
+          { label: "frontend", value: "Vanilla TypeScript + Vite (0 runtime deps)" },
+          { label: "data source", value: "STCP stops & GTFS-RT realtime API (stcp.pt)" },
+          { label: "caching", value: "Bounded TTL cache (10m stop search, 10s realtime)" },
+          { label: "standalone route", value: "francisco.nrio.eu/nbus/" },
+          { label: "visibility", value: "Private repo (interactive demo live here)" }
+        ],
+        sections: [
+          {
+            title: "Why a Go proxy in front of STCP",
+            body: [
+              "STCP's /api/stops and /api/stops/{stopId}/realtime endpoints do not emit browser CORS headers and return paginated stop results where an exact stop code can be pushed behind alphabetically earlier names.",
+              "The Go server handles CORS, caches stop searches and short-lived realtime snapshots in memory, probes /stops/{CODE} on paginated misses so exact codes always rank first, and ships the compiled TypeScript bundle inside a single binary."
+            ],
+            bullets: [
+              "GET /api/stops?q=<query>&limit=<n> — diacritic-folded ranking (exact code → code prefix → name match)",
+              "GET /api/stops/{stopId}/realtime[?fresh=1] — sorted arrivals with optional cache bypass",
+              "Includes an optional Cloudflare Worker proxy for static frontend deployments"
+            ]
+          },
+          {
+            title: "Live vs scheduled clarity & readable ETAs",
+            body: [
+              "STCP's realtime endpoint surfaces live GTFS-RT predictions (ARRIVING, ON_TIME, DELAYED, EARLY) and can also carry scheduled-only fallback entries when live telemetry is unavailable.",
+              "nbus separates live telemetry from scheduled entries visually in the status column and formats arrivals over 60 minutes as XhYmins alongside the estimated clock time."
+            ]
+          },
+          {
+            title: "Minimal footprint, fast interaction",
+            body: [
+              "The frontend uses the same monochrome Geist Mono design system as this portfolio: no framework runtime, debounced abortable fetch requests, automatic refresh that pauses while the tab is hidden, and localStorage persistence for pinned and recent stops."
+            ]
+          }
+        ]
+      }
     }
   ],
   pt: [
@@ -144,6 +206,68 @@ export const projectsByLocale: Record<Locale, Project[]> = {
             body: [
               "O autocompletar com TAB cobre builtins, funções, executáveis no PATH, ficheiros/diretórios e regras por comando definidas com o builtin `complete`. A personalização de prompt suporta `fish_prompt`, `status`, `set_color` (nomes de cor fish e 256 cores `colorNNN`), `prompt_pwd` e `fish_add_path`.",
               "Cada tag `v*` dispara verificações de CI (fmt, clippy, suites de testes em Linux e Windows, build GNU de release) e publica artefactos assinados instaláveis diretamente via `update` ou `update --check`."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      slug: "nbus",
+      name: "nbus",
+      featured: true,
+      version: "v0.1.0",
+      language: "Go / TypeScript",
+      license: "Privado",
+      status: "ativo",
+      tagline: "Consulta rápida e minimalista de horários STCP ao vivo no Porto — binário único em Go + TypeScript.",
+      summary:
+        "Uma aplicação web leve para ver os próximos autocarros da STCP por código ou nome de paragem sem aplicações pesadas. Construída com um backend Go sem dependências externas que faz proxy e cache da API da STCP, e um frontend em TypeScript que podes experimentar aqui ou na página dedicada /nbus/.",
+      highlights: [
+        "Pesquisa instantânea por código (ex. LFC, BCM1) ou nome (ex. Bolhão, Casa da Música) com ordenação exata e tolerante a acentos",
+        "Chegadas ao vivo via stcp.pt com atualização automática a cada 20s, distinção clara entre ao vivo e previsto, e formato XhYmin acima de 60 min",
+        "Navegação rápida por teclado (/ focar, ↑↓ escolher, r atualizar), filtro por linha, paragens fixadas/recentes e links partilháveis ?stop=CODIGO",
+        "Zero dependências externas em Go e zero bibliotecas de runtime no frontend — compila tudo num único binário (~7 MB) via //go:embed",
+        "Sandbox interativa embutida neste portefólio e página dedicada em /nbus/"
+      ],
+      liveAppHref: "/nbus/",
+      liveAppLabel: "experimentar →",
+      sandbox: "nbus",
+      links: [],
+      deepDive: {
+        overview:
+          "Ver quando passa o próximo autocarro da STCP no Porto não devia exigir abrir mapas pesados ou tabelas lentas. O nbus reduz o fluxo a uma única caixa de texto: escreves o código ou nome da paragem, primes Enter e vês as chegadas ao vivo.",
+        stack: [
+          { label: "backend", value: "Go stdlib net/http + //go:embed (0 deps externas)" },
+          { label: "frontend", value: "TypeScript puro + Vite (0 deps de runtime)" },
+          { label: "fonte de dados", value: "API de paragens e tempo real STCP (stcp.pt)" },
+          { label: "cache", value: "TTL em memória (10m pesquisa, 10s tempo real)" },
+          { label: "página dedicada", value: "francisco.nrio.eu/nbus/" },
+          { label: "visibilidade", value: "Repositório privado (demo interativa aqui)" }
+        ],
+        sections: [
+          {
+            title: "Porquê um proxy Go à frente da STCP",
+            body: [
+              "Os endpoints /api/stops e /api/stops/{stopId}/realtime da STCP não enviam cabeçalhos CORS para browsers e paginam resultados onde um código exato pode ficar atrás de nomes alfabeticamente anteriores.",
+              "O servidor Go trata do CORS, faz cache em memória de pesquisas e respostas em tempo real, verifica /stops/{CODIGO} quando há paginação para garantir prioridade a códigos exatos e embute o frontend num único executável."
+            ],
+            bullets: [
+              "GET /api/stops?q=<pesquisa>&limit=<n> — ordenação sem acentos (código exato → prefixo → nome)",
+              "GET /api/stops/{stopId}/realtime[?fresh=1] — chegadas ordenadas com opção de bypass à cache",
+              "Inclui um Cloudflare Worker opcional para alojar o frontend estaticamente"
+            ]
+          },
+          {
+            title: "Distinção entre ao vivo e previsto + tempos legíveis",
+            body: [
+              "O endpoint de tempo real da STCP devolve previsões GTFS-RT (ARRIVING, ON_TIME, DELAYED, EARLY) e pode devolver entradas previstas quando não existe telemetria ao vivo.",
+              "O nbus separa visualmente chegadas ao vivo de horários previstos na coluna de estado e converte tempos acima de 60 minutos para XhYmin junto à hora estimada."
+            ]
+          },
+          {
+            title: "Pegada mínima e resposta imediata",
+            body: [
+              "O frontend partilha o mesmo sistema de design monocromático Geist Mono deste portefólio: sem framework de runtime, pedidos com debounce e AbortController, atualização automática que pausa em separadores inativos e paragens fixadas em localStorage."
             ]
           }
         ]
