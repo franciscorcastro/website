@@ -21,6 +21,7 @@ export interface ProjectDeepDive {
 export interface Project {
   slug: string;
   name: string;
+  kind?: "software" | "case-study";
   repo?: string;
   featured: boolean;
   version: string;
@@ -30,6 +31,7 @@ export interface Project {
   tagline: string;
   summary: string;
   highlights: string[];
+  quickCmd?: string;
   installLabel?: string;
   installCmd?: string;
   installNote?: string;
@@ -63,6 +65,7 @@ export interface ExperienceItem {
   role: string;
   org: string;
   description: string;
+  highlights?: string[];
 }
 
 export interface SkillGroup {
@@ -102,6 +105,8 @@ export interface PortfolioProfile {
   name: string;
   handle: string;
   email: string;
+  roleTitle: string;
+  subtitle: string;
   headline: string;
   location: string;
   status: string;

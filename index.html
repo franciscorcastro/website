@@ -6,7 +6,7 @@
     <title>Francisco Castro — Systems Analyst &amp; Product Owner</title>
     <meta
       name="description"
-      content="Portfolio of Francisco Castro (colherdesopa) — Systems Analyst & Product Owner based in Porto, Portugal. Supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL, agentic AI workflows, and Windows-native Rust tooling."
+      content="Portfolio of Francisco Castro (franciscorcastro) — Systems Analyst & Product Owner based in Porto, Portugal. Supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL, agentic AI workflows, and Windows-native Rust tooling."
     />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
@@ -33,6 +33,49 @@
     />
     <meta name="twitter:image" content="https://francisco.nrio.eu/og.png" />
     <link rel="canonical" href="https://francisco.nrio.eu/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Francisco Castro",
+        "alternateName": "franciscorcastro",
+        "url": "https://francisco.nrio.eu/",
+        "image": "https://francisco.nrio.eu/portrait.webp",
+        "email": "mailto:fc@nrio.eu",
+        "jobTitle": "Systems Analyst & Product Owner",
+        "description": "Systems Analyst & Product Owner specializing in supply chain and transportation technology, Blue Yonder LBS/TMS integrations, PostgreSQL architecture, agentic AI workflows, and developer tooling.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto",
+          "addressCountry": "PT"
+        },
+        "worksFor": [
+          {
+            "@type": "Organization",
+            "name": "ProperInn"
+          },
+          {
+            "@type": "Organization",
+            "name": "AFACIS"
+          }
+        ],
+        "sameAs": [
+          "https://github.com/franciscorcastro",
+          "https://www.linkedin.com/in/franciscorcastro/"
+        ],
+        "knowsAbout": [
+          "Supply Chain Technology",
+          "Blue Yonder LBS/TMS Integrations",
+          "Product Ownership",
+          "Solutions Architecture",
+          "PostgreSQL",
+          "Agentic AI",
+          "Rust",
+          "Go",
+          "TypeScript"
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -62,7 +105,7 @@
               <a href="#cv" data-nav-section="cv">cv</a>
               <a href="#contact" data-nav-section="contact">contact</a>
               <a href="/nbus/">nbus</a>
-              <a class="ext-link" href="https://github.com/colherdesopa" target="_blank" rel="noreferrer">
+              <a class="ext-link" href="https://github.com/franciscorcastro" target="_blank" rel="noreferrer">
                 <svg class="ext-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
                 <span>github</span>
               </a>
@@ -107,54 +150,50 @@
           <!-- Hero -->
           <section class="band" aria-labelledby="hero-heading">
             <div class="band-inner">
-              <div class="hero-content">
-                <div class="hero-kicker">
-                  <span class="status-dot" aria-hidden="true"></span>
-                  <strong id="hero-headline">Systems Analyst &amp; Product Owner · Supply Chain &amp; Transportation Technology · Blue Yonder LBS/TMS integrations · Bridging business and engineering</strong>
-                  <span>&middot;</span>
-                  <span id="hero-location">Porto, Portugal</span>
+              <div class="hero-grid">
+                <div class="hero-content">
+                  <div class="hero-kicker">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <strong id="hero-headline">Systems Analyst &amp; Product Owner</strong>
+                    <span>&middot;</span>
+                    <span id="hero-location">Porto, Portugal</span>
+                  </div>
+
+                  <h1 id="hero-heading" class="hero-title">Francisco Castro</h1>
+
+                  <p id="hero-subtitle" class="hero-subtitle">
+                    Supply Chain &amp; Transportation Technology &middot; Blue Yonder LBS/TMS integrations &middot; Bridging business and engineering
+                  </p>
+
+                  <div id="hero-bio" class="hero-bio"></div>
+
+                  <div class="hero-actions">
+                    <a id="hero-view-projects" class="btn-primary" href="#projects">view projects</a>
+                    <a
+                      id="hero-cv-btn"
+                      class="btn-secondary"
+                      href="/cv.pdf"
+                      download="Francisco-Castro-CV.pdf"
+                    >
+                      <svg class="ext-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8m0 0-3-3m3 3 3-3M3 13.5h10"/></svg>
+                      <span id="hero-cv-label">download cv</span>
+                    </a>
+                    <a id="hero-email-link" class="btn-secondary" href="mailto:fc@nrio.eu">fc@nrio.eu</a>
+                  </div>
                 </div>
 
-                <h1 id="hero-heading" class="hero-title">Francisco Castro</h1>
-
-                <div id="hero-bio" class="hero-bio"></div>
-
-                <div class="hero-actions">
-                  <a id="hero-view-projects" class="btn-primary" href="#projects">view projects</a>
-                  <a id="hero-email-link" class="btn-secondary" href="mailto:fc@nrio.eu">fc@nrio.eu</a>
-                  <a
-                    class="btn-secondary ext-link"
-                    href="https://github.com/colherdesopa"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <svg class="ext-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-                    <span>github.com/colherdesopa</span>
-                  </a>
-                  <a
-                    class="btn-secondary ext-link"
-                    href="https://www.linkedin.com/in/franciscorcastro/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <svg class="ext-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.6 0H2.4C1.08 0 0 1.08 0 2.4v11.2C0 14.92 1.08 16 2.4 16h11.2c1.32 0 2.4-1.08 2.4-2.4V2.4C16 1.08 14.92 0 13.6 0ZM5.02 13.4H2.66V5.98h2.36v7.42ZM3.84 4.95a1.37 1.37 0 1 1 0-2.74 1.37 1.37 0 0 1 0 2.74Zm9.56 8.45h-2.36V9.79c0-.86-.02-1.97-1.2-1.97-1.2 0-1.39.94-1.39 1.91v3.67H6.1V5.98h2.26v1.01h.03c.32-.6 1.09-1.23 2.24-1.23 2.39 0 2.83 1.57 2.83 3.62v4.02h-.06Z"/></svg>
-                    <span>linkedin</span>
-                  </a>
-                </div>
-
-                <div class="cmd-bar hero-cmd">
-                  <code>
-                    <span class="cmd-prompt" aria-hidden="true">$</span>
-                    <span id="hero-cmd-text">gh repo view colherdesopa/fush</span>
-                  </code>
-                  <button
-                    class="copy-btn"
-                    type="button"
-                    data-copy-target="hero-cmd-text"
-                  >
-                    copy
-                  </button>
-                </div>
+                <figure class="hero-portrait-wrap">
+                  <img
+                    id="hero-portrait"
+                    class="hero-portrait"
+                    src="/portrait.webp"
+                    width="600"
+                    height="720"
+                    alt="Portrait of Francisco Castro"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </figure>
               </div>
             </div>
           </section>
@@ -165,10 +204,10 @@
               <div class="section-head">
                 <h2 id="projects-heading" class="section-title">
                   <span class="section-index">01</span>
-                  <span id="projects-heading-text">Projects</span>
+                  <span id="projects-heading-text">Projects &amp; Case Studies</span>
                   <a class="anchor-link" href="#projects" data-anchor-id="projects" aria-label="Copy link to Projects">#</a>
                 </h2>
-                <span id="projects-meta" class="section-meta">2 projects</span>
+                <span id="projects-meta" class="section-meta">2 projects · 2 case studies</span>
               </div>
               <div id="projects-grid" class="projects-grid"></div>
             </div>
@@ -313,7 +352,7 @@
                     <a id="contact-mailto" class="btn-primary" href="mailto:fc@nrio.eu">send email</a>
                     <a
                       class="btn-secondary ext-link"
-                      href="https://github.com/colherdesopa"
+                      href="https://github.com/franciscorcastro"
                       target="_blank"
                       rel="noreferrer"
                     >
@@ -359,7 +398,7 @@
             <a href="?project=fush" data-project-slug="fush">fush</a>
             <a href="?project=nbus" data-project-slug="nbus">nbus</a>
             <a href="/nbus/">/nbus/</a>
-            <a class="ext-link" href="https://github.com/colherdesopa" target="_blank" rel="noreferrer">
+            <a class="ext-link" href="https://github.com/franciscorcastro" target="_blank" rel="noreferrer">
               <svg class="ext-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
               <span>github</span>
             </a>

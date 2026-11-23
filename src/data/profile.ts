@@ -1,7 +1,7 @@
 import type { Locale, PortfolioProfile } from "../types";
 
 const BASE_LINKS = [
-  { label: "github", href: "https://github.com/colherdesopa" },
+  { label: "github", href: "https://github.com/franciscorcastro" },
   { label: "linkedin", href: "https://www.linkedin.com/in/franciscorcastro/" }
 ];
 
@@ -197,13 +197,16 @@ function localizeCertDatePt(date: string): string {
 /**
  * Portfolio Profile Data (EN & PT)
  *
- * Sourced from Francisco Castro's LinkedIn export and GitHub profile (@colherdesopa).
+ * Sourced from Francisco Castro's LinkedIn export and GitHub profile (@franciscorcastro).
  */
 export const profilesByLocale: Record<Locale, PortfolioProfile> = {
   en: {
     name: "Francisco Castro",
-    handle: "colherdesopa",
+    handle: "franciscorcastro",
     email: "fc@nrio.eu",
+    roleTitle: "Systems Analyst & Product Owner",
+    subtitle:
+      "Supply Chain & Transportation Technology · Blue Yonder LBS/TMS integrations · Bridging business and engineering",
     headline:
       "Systems Analyst & Product Owner · Supply Chain & Transportation Technology · Blue Yonder LBS/TMS integrations · Bridging business and engineering",
     location: "Porto, Portugal",
@@ -213,10 +216,10 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
       "data & PostgreSQL architecture",
       "agentic AI workflows & open-source collaboration"
     ],
-    quickCmd: "gh repo view colherdesopa/fush",
+    quickCmd: "gh repo view franciscorcastro/fush",
     bio: [
       "Systems Analyst & Product Owner working in supply chain and transportation technology in Porto, Portugal — bridging business requirements and engineering delivery.",
-      "At ProperInn, I help architect Blue Yonder LBS/TMS integrations, PostgreSQL data structures, and AI-backed software workflows for logistics and transportation companies. Outside client work, I build developer and CLI tooling in Rust such as fush."
+      "At ProperInn and AFACIS, I architect Blue Yonder LBS/TMS integrations, PostgreSQL data structures, and AI-backed software workflows. Outside client work, I build developer and transit tooling like fush (Rust) and nbus (Go/TypeScript)."
     ],
     links: BASE_LINKS,
     experience: [
@@ -226,7 +229,12 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         role: "Systems Analyst",
         org: "ProperInn",
         description:
-          "Designing scalable PostgreSQL data structures, indexing and normalization strategies, Blue Yonder LBS/TMS integrations, and AI-focused software workflows for supply chain and transportation clients."
+          "Bridging logistics operations and engineering delivery across supply chain, database architecture, and AI-backed software.",
+        highlights: [
+          "Architecting Blue Yonder LBS/TMS integrations, mapping operational requirements into reliable sync contracts and system workflows.",
+          "Designing normalized, indexed PostgreSQL data structures built to scale for high-volume transportation and logistics workloads.",
+          "Defining product requirements, technical specs, and spec-driven agentic AI workflows for client software delivery."
+        ]
       },
       {
         period: "Aug 2024 – Present",
@@ -234,7 +242,11 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         role: "Solutions Architect",
         org: "AFACIS",
         description:
-          "Solutions architecture, systems design, and technical consulting bridging business needs and engineering delivery."
+          "Solutions architecture, systems design, and technical consulting connecting business objectives with pragmatic engineering execution.",
+        highlights: [
+          "Leading technical discovery and solutions architecture across client engagements, aligning domain constraints with maintainable system design.",
+          "Translating stakeholder needs into clear architectural specifications, data models, and iterative delivery plans."
+        ]
       },
       {
         period: "Sep 2023 – Jul 2024",
@@ -356,8 +368,11 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
   },
   pt: {
     name: "Francisco Castro",
-    handle: "colherdesopa",
+    handle: "franciscorcastro",
     email: "fc@nrio.eu",
+    roleTitle: "Analista de Sistemas e Product Owner",
+    subtitle:
+      "Tecnologia de Supply Chain e Transportes · Integrações Blue Yonder LBS/TMS · Ligação entre negócio e engenharia",
     headline:
       "Analista de Sistemas e Product Owner · Tecnologia de Supply Chain e Transportes · Integrações Blue Yonder LBS/TMS · Ligação entre negócio e engenharia",
     location: "Porto, Portugal",
@@ -367,10 +382,10 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
       "arquitetura de dados e PostgreSQL",
       "fluxos de IA agêntica e colaboração open-source"
     ],
-    quickCmd: "gh repo view colherdesopa/fush",
+    quickCmd: "gh repo view franciscorcastro/fush",
     bio: [
       "Analista de sistemas e Product Owner em tecnologia de supply chain e transportes no Porto, Portugal — a ligar requisitos de negócio e entrega de engenharia.",
-      "Na ProperInn, ajudo a arquitetar integrações Blue Yonder LBS/TMS, estruturas de dados em PostgreSQL e fluxos de software apoiados por IA para empresas de logística e transportes. Fora do trabalho com clientes, desenvolvo ferramentas CLI e para programadores em Rust, como o fush."
+      "Na ProperInn e na AFACIS, arquiteto integrações Blue Yonder LBS/TMS, estruturas de dados em PostgreSQL e fluxos de software apoiados por IA. Fora do trabalho com clientes, desenvolvo ferramentas como o fush (Rust) e o nbus (Go/TypeScript)."
     ],
     links: BASE_LINKS,
     experience: [
@@ -380,7 +395,12 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         role: "Analista de Sistemas",
         org: "ProperInn",
         description:
-          "Conceção de estruturas de dados escaláveis em PostgreSQL, estratégias de indexação e normalização, integrações Blue Yonder LBS/TMS e fluxos de software focados em IA para clientes de supply chain e transportes."
+          "Ligação entre operações de logística e entrega de engenharia em supply chain, arquitetura de bases de dados e software apoiado por IA.",
+        highlights: [
+          "Arquitetura de integrações Blue Yonder LBS/TMS, traduzindo requisitos operacionais em contratos de sincronização e fluxos fiáveis.",
+          "Conceção de estruturas de dados normalizadas e indexadas em PostgreSQL para grandes volumes operacionais de transporte e logística.",
+          "Definição de requisitos de produto, especificações técnicas e fluxos de IA agêntica orientados por specs para projetos de clientes."
+        ]
       },
       {
         period: "Ago 2024 – Presente",
@@ -388,7 +408,11 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         role: "Arquiteto de Soluções",
         org: "AFACIS",
         description:
-          "Arquitetura de soluções, conceção de sistemas e consultoria técnica na ligação entre necessidades de negócio e entrega de engenharia."
+          "Arquitetura de soluções, conceção de sistemas e consultoria técnica na ligação entre objetivos de negócio e execução de engenharia.",
+        highlights: [
+          "Condução de descoberta técnica e arquitetura de soluções, alinhando restrições de domínio com sistemas fáceis de manter.",
+          "Tradução de necessidades dos stakeholders em especificações de arquitetura, modelos de dados e planos de entrega iterativos."
+        ]
       },
       {
         period: "Set 2023 – Jul 2024",

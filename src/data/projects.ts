@@ -12,7 +12,8 @@ export const projectsByLocale: Record<Locale, Project[]> = {
     {
       slug: "fush",
       name: "fush",
-      repo: "colherdesopa/fush",
+      kind: "software",
+      repo: "franciscorcastro/fush",
       featured: true,
       version: "v0.2.6",
       language: "Rust",
@@ -21,6 +22,7 @@ export const projectsByLocale: Record<Locale, Project[]> = {
       tagline: "Friendly Unleashed Shell — fish-like syntax, Windows-native, written in Rust.",
       summary:
         "A Windows-native shell delivering fish's ergonomics and scripting syntax without Cygwin, MSYS2, or WSL. Built around CreateProcess and ConPTY for native Windows startup speed and direct process spawning.",
+      quickCmd: "gh repo view franciscorcastro/fush",
       highlights: [
         "TAB completion for builtins, functions, PATH executables, files, and per-command rules via complete",
         "Language runtime with indexing, and/or blocks, cartesian concatenation, char-wise globs, and universal variables (set -U)",
@@ -29,9 +31,9 @@ export const projectsByLocale: Record<Locale, Project[]> = {
         "Signed-off release channel with fush.exe, Inno Setup installer, SHA256SUMS, and built-in update command"
       ],
       links: [
-        { label: "source", href: "https://github.com/colherdesopa/fush" },
-        { label: "release v0.2.6", href: "https://github.com/colherdesopa/fush/releases/tag/v0.2.6" },
-        { label: "design doc", href: "https://github.com/colherdesopa/fush/blob/main/docs/DESIGN.md" }
+        { label: "source", href: "https://github.com/franciscorcastro/fush" },
+        { label: "release v0.2.6", href: "https://github.com/franciscorcastro/fush/releases/tag/v0.2.6" },
+        { label: "design doc", href: "https://github.com/franciscorcastro/fush/blob/main/docs/DESIGN.md" }
       ],
       deepDive: {
         overview:
@@ -139,13 +141,128 @@ export const projectsByLocale: Record<Locale, Project[]> = {
           }
         ]
       }
+    },
+    {
+      slug: "tms-integration-architecture",
+      name: "Blue Yonder LBS / TMS Integrations",
+      kind: "case-study",
+      featured: false,
+      version: "Case Study",
+      language: "Supply Chain · Integrations",
+      license: "Anonymized",
+      status: "ongoing",
+      tagline:
+        "Bridging transportation operations and engineering across Blue Yonder LBS/TMS integration boundaries.",
+      summary:
+        "An anonymized architecture note on how I translate dispatch, routing, and carrier constraints into explicit integration contracts, resilient staging schemas, and testable handover specs between business stakeholders and engineering teams.",
+      highlights: [
+        "Domain-first discovery turning freight & dispatch edge cases into clear functional and technical specifications",
+        "Explicit payload mapping, idempotent sync boundaries, and reconciliation checks across TMS/LBS and ERP systems",
+        "Staging and audit-trail tables in PostgreSQL so failed or partial messages stay observable and replayable",
+        "Structured acceptance criteria aligning operations teams, solution architects, and backend engineers"
+      ],
+      links: [],
+      deepDive: {
+        overview:
+          "Enterprise transportation stacks rarely fail because of a single line of code — they fail in the gap between operational edge cases (split loads, late carrier events, amended stops) and rigid integration contracts. This note outlines the systems-analysis and product-ownership patterns I apply across Blue Yonder LBS/TMS engagements.",
+        stack: [
+          { label: "role", value: "Systems Analyst & Product Owner" },
+          { label: "domain", value: "Supply Chain & Transportation Tech" },
+          { label: "platforms", value: "Blue Yonder LBS / TMS · ERP / Carrier APIs" },
+          { label: "data layer", value: "PostgreSQL staging, normalization & audit trails" },
+          { label: "delivery", value: "Spec-driven contracts & stakeholder alignment" },
+          { label: "visibility", value: "Anonymized architecture note" }
+        ],
+        sections: [
+          {
+            title: "1. Closing the business-to-engineering translation gap",
+            body: [
+              "Logistics operators think in exceptions — reroutes, partial deliveries, dock delays, and carrier overrides — while engineering teams need deterministic state transitions and unambiguous field semantics.",
+              "Every integration starts by mapping operational lifecycles into an explicit state matrix and canonical field dictionary before implementation begins, catching mismatched assumptions early when changes are cheap."
+            ],
+            bullets: [
+              "Canonical entity mapping between TMS shipments, stops, equipment, and downstream billing/ERP records",
+              "Clear ownership rules per field so bidirectional updates never silently overwrite authoritative state",
+              "Concrete example payloads and failure scenarios attached directly to each user story"
+            ]
+          },
+          {
+            title: "2. Resilient staging & reconciliation in PostgreSQL",
+            body: [
+              "Treating external logistics feeds as untrusted, out-of-order event streams keeps downstream workflows stable. Landing inbound payloads in normalized staging tables with deterministic idempotency keys allows safe retries and full operational traceability.",
+              "Separating raw ingestion history from normalized operational projections makes root-cause analysis straightforward when a carrier or upstream system sends malformed data."
+            ]
+          },
+          {
+            title: "3. Iterative rollout & operational observability",
+            body: [
+              "Rather than big-bang cutovers, integrations ship with shadow validation, reconciliation queries comparing source vs target totals, and actionable exception views for operations analysts — reducing post-go-live fire drills."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      slug: "agentic-logistics-workflows",
+      name: "PostgreSQL & Agentic AI Workflows",
+      kind: "case-study",
+      featured: false,
+      version: "Case Study",
+      language: "PostgreSQL · Agentic AI",
+      license: "Anonymized",
+      status: "ongoing",
+      tagline:
+        "Spec-driven agentic AI workflows backed by normalized, indexed PostgreSQL schemas for operational software.",
+      summary:
+        "How disciplined database design and spec-driven agent orchestration combine to make AI features reliable in logistics and enterprise workflows — emphasizing grounding, bounded tool access, and predictable data models.",
+      highlights: [
+        "Normalized PostgreSQL schema design with targeted indexing for high-volume operational queries and retrieval",
+        "Spec-driven agent constitutions and tool schemas that constrain actions to explicit, verifiable contracts",
+        "Retrieval-Augmented Generation (RAG) grounded in structured relational records instead of ad-hoc prompts",
+        "Human-in-the-loop checkpoints and audit logs for high-impact operational decisions"
+      ],
+      links: [],
+      deepDive: {
+        overview:
+          "AI workflows in enterprise operations are only as dependable as the data structures and tool boundaries underneath them. Drawing on hands-on PostgreSQL modeling and spec-driven agent design (GH-600), this note captures the core patterns I use to move AI prototypes toward predictable production tooling.",
+        stack: [
+          { label: "role", value: "Systems Analyst & Solutions Architect" },
+          { label: "data store", value: "PostgreSQL (normalization, indexing, relational integrity)" },
+          { label: "ai patterns", value: "Agentic workflows, RAG, tool orchestration" },
+          { label: "governance", value: "Spec-driven design, bounded tools, auditability" },
+          { label: "credential", value: "GitHub Certified: Agentic AI Developer (GH-600)" },
+          { label: "visibility", value: "Anonymized architecture note" }
+        ],
+        sections: [
+          {
+            title: "1. Schema discipline before model prompts",
+            body: [
+              "Clean relational modeling eliminates entire classes of hallucinations. When shipment statuses, constraints, and timestamps live in well-normalized, properly indexed PostgreSQL tables with explicit constraints, agents query deterministic facts rather than guessing from unstructured text.",
+              "Indexing strategies are designed around actual operational access patterns — time-windowed status lookups, reference-code joins, and exception queues — keeping retrieval fast under growing logistics datasets."
+            ]
+          },
+          {
+            title: "2. Spec-driven tool contracts & fail-closed boundaries",
+            body: [
+              "Instead of giving an agent broad write access or vague instructions, each workflow is decomposed into narrow, typed tools with clear read/write separation and deterministic validation.",
+              "Feature specs define expected inputs, refusal paths, and escalation triggers up front so behavior can be evaluated against real operational edge cases before release."
+            ],
+            bullets: [
+              "Read-only retrieval and analysis tools decoupled from state-mutating actions",
+              "Structured outputs validated against schema constraints before surfacing to operators",
+              "Full trace logging of tool calls and retrieved records for debugging and review"
+            ]
+          }
+        ]
+      }
     }
   ],
   pt: [
     {
       slug: "fush",
       name: "fush",
-      repo: "colherdesopa/fush",
+      kind: "software",
+      repo: "franciscorcastro/fush",
       featured: true,
       version: "v0.2.6",
       language: "Rust",
@@ -154,6 +271,7 @@ export const projectsByLocale: Record<Locale, Project[]> = {
       tagline: "Friendly Unleashed Shell — sintaxe estilo fish, nativa para Windows, escrita em Rust.",
       summary:
         "Uma shell nativa para Windows que traz a ergonomia e a sintaxe de scripting do fish sem Cygwin, MSYS2 ou WSL. Construída sobre CreateProcess e ConPTY para arranque nativo rápido e execução direta de processos no Windows.",
+      quickCmd: "gh repo view franciscorcastro/fush",
       highlights: [
         "Autocompletar com TAB para builtins, funções, executáveis no PATH, ficheiros e regras por comando via complete",
         "Runtime da linguagem com indexação, blocos and/or, concatenação cartesiana, globs por caractere e variáveis universais (set -U)",
@@ -162,9 +280,9 @@ export const projectsByLocale: Record<Locale, Project[]> = {
         "Canal de lançamentos assinado com fush.exe, instalador Inno Setup, SHA256SUMS e comando update integrado"
       ],
       links: [
-        { label: "código", href: "https://github.com/colherdesopa/fush" },
-        { label: "versão v0.2.6", href: "https://github.com/colherdesopa/fush/releases/tag/v0.2.6" },
-        { label: "arquitetura", href: "https://github.com/colherdesopa/fush/blob/main/docs/DESIGN.md" }
+        { label: "código", href: "https://github.com/franciscorcastro/fush" },
+        { label: "versão v0.2.6", href: "https://github.com/franciscorcastro/fush/releases/tag/v0.2.6" },
+        { label: "arquitetura", href: "https://github.com/franciscorcastro/fush/blob/main/docs/DESIGN.md" }
       ],
       deepDive: {
         overview:
@@ -268,6 +386,120 @@ export const projectsByLocale: Record<Locale, Project[]> = {
             title: "Pegada mínima e resposta imediata",
             body: [
               "O frontend partilha o mesmo sistema de design monocromático Geist Mono deste portefólio: sem framework de runtime, pedidos com debounce e AbortController, atualização automática que pausa em separadores inativos e paragens fixadas em localStorage."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      slug: "tms-integration-architecture",
+      name: "Integrações Blue Yonder LBS / TMS",
+      kind: "case-study",
+      featured: false,
+      version: "Caso de Estudo",
+      language: "Supply Chain · Integrações",
+      license: "Anonimizado",
+      status: "em curso",
+      tagline:
+        "Ligação entre operações de transporte e engenharia nas fronteiras de integração Blue Yonder LBS/TMS.",
+      summary:
+        "Uma nota de arquitetura anonimizada sobre como traduzo restrições de despacho, rotas e transportadores em contratos de integração explícitos, esquemas de staging resilientes e especificações testáveis entre negócio e engenharia.",
+      highlights: [
+        "Descoberta orientada ao domínio, convertendo casos-limite de transporte em especificações funcionais e técnicas claras",
+        "Mapeamento explícito de payloads, fronteiras idempotentes e reconciliação entre sistemas TMS/LBS e ERP",
+        "Tabelas de staging e auditoria em PostgreSQL para manter mensagens falhadas ou parciais observáveis e reprocessáveis",
+        "Critérios de aceitação estruturados que alinham operações, arquitetura de soluções e engenharia backend"
+      ],
+      links: [],
+      deepDive: {
+        overview:
+          "Os sistemas empresariais de transporte raramente falham por causa de uma única linha de código — falham no espaço entre exceções operacionais (cargas parciais, eventos tardios, paragens alteradas) e contratos de integração rígidos. Esta nota resume os padrões de análise de sistemas e product ownership que aplico em integrações Blue Yonder LBS/TMS.",
+        stack: [
+          { label: "função", value: "Analista de Sistemas e Product Owner" },
+          { label: "domínio", value: "Tecnologia de Supply Chain e Transportes" },
+          { label: "plataformas", value: "Blue Yonder LBS / TMS · APIs ERP / Transportadores" },
+          { label: "camada de dados", value: "Staging, normalização e auditoria em PostgreSQL" },
+          { label: "entrega", value: "Contratos baseados em specs e alinhamento de negócio" },
+          { label: "visibilidade", value: "Nota de arquitetura anonimizada" }
+        ],
+        sections: [
+          {
+            title: "1. Fechar a lacuna entre negócio e engenharia",
+            body: [
+              "As equipas de operações pensam em exceções — desvios, entregas parciais, atrasos em cais e alterações de transportador — enquanto as equipas de engenharia precisam de transições de estado determinísticas e semântica clara por campo.",
+              "Cada integração começa por mapear o ciclo de vida operacional numa matriz de estados explícita e num dicionário canónico de campos antes do desenvolvimento, detetando desalinhamentos cedo quando mudar ainda custa pouco."
+            ],
+            bullets: [
+              "Mapeamento canónico entre envios TMS, paragens, equipamento e registos de faturação/ERP",
+              "Regras claras de autoridade por campo para que atualizações bidirecionais nunca sobrescrevam estado crítico",
+              "Exemplos concretos de payloads e cenários de erro anexados diretamente a cada especificação"
+            ]
+          },
+          {
+            title: "2. Staging resiliente e reconciliação em PostgreSQL",
+            body: [
+              "Tratar fluxos externos de logística como streams de eventos fora de ordem mantém os processos a jusante estáveis. Registar payloads recebidos em tabelas de staging normalizadas com chaves de idempotência permite reprocessamento seguro e rastreabilidade total.",
+              "Separar o histórico bruto de ingestão das projeções operacionais normalizadas simplifica o diagnóstico quando um parceiro ou sistema externo envia dados inconsistentes."
+            ]
+          },
+          {
+            title: "3. Lançamento iterativo e observabilidade operacional",
+            body: [
+              "Em vez de migrações tudo-ou-nada, as integrações avançam com validação paralela, queries de reconciliação entre origem e destino e vistas de exceções acionáveis para analistas operacionais."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      slug: "agentic-logistics-workflows",
+      name: "PostgreSQL e Fluxos de IA Agêntica",
+      kind: "case-study",
+      featured: false,
+      version: "Caso de Estudo",
+      language: "PostgreSQL · IA Agêntica",
+      license: "Anonimizado",
+      status: "em curso",
+      tagline:
+        "Fluxos de IA agêntica orientados por specs, sustentados por esquemas PostgreSQL normalizados e indexados.",
+      summary:
+        "Como o rigor na modelação de bases de dados e a orquestração de agentes baseada em especificações tornam funcionalidades de IA fiáveis em contextos de logística e software empresarial.",
+      highlights: [
+        "Modelação normalizada em PostgreSQL com indexação dirigida para consultas operacionais e recuperação de alto volume",
+        "Constituições de agentes e esquemas de ferramentas orientados por specs que limitam ações a contratos verificáveis",
+        "Retrieval-Augmented Generation (RAG) ancorado em registos relacionais estruturados em vez de prompts soltos",
+        "Pontos de validação humana e registos de auditoria para decisões operacionais de maior impacto"
+      ],
+      links: [],
+      deepDive: {
+        overview:
+          "Os fluxos de IA em operações empresariais são tão fiáveis quanto as estruturas de dados e os limites de ferramentas que os sustentam. Combinando modelação PostgreSQL e design de agentes orientado por specs (GH-600), esta nota sintetiza os padrões que aplico para levar protótipos de IA a software previsível em produção.",
+        stack: [
+          { label: "função", value: "Analista de Sistemas e Arquiteto de Soluções" },
+          { label: "base de dados", value: "PostgreSQL (normalização, indexação, integridade)" },
+          { label: "padrões de IA", value: "Fluxos agênticos, RAG, orquestração de ferramentas" },
+          { label: "governação", value: "Design por specs, ferramentas delimitadas, auditoria" },
+          { label: "certificação", value: "GitHub Certified: Agentic AI Developer (GH-600)" },
+          { label: "visibilidade", value: "Nota de arquitetura anonimizada" }
+        ],
+        sections: [
+          {
+            title: "1. Disciplina de esquema antes dos prompts",
+            body: [
+              "Uma modelação relacional limpa elimina classes inteiras de alucinações. Quando estados de envio, restrições e marcas temporais vivem em tabelas PostgreSQL bem normalizadas e indexadas com restrições explícitas, os agentes consultam factos determinísticos em vez de adivinhar a partir de texto solto.",
+              "As estratégias de indexação acompanham os padrões reais de acesso operacional — filtros temporais, junções por códigos de referência e filas de exceções — mantendo a recuperação rápida à medida que os dados crescem."
+            ]
+          },
+          {
+            title: "2. Contratos de ferramentas e limites fail-closed",
+            body: [
+              "Em vez de dar a um agente acesso amplo de escrita ou instruções vagas, cada fluxo é decomposto em ferramentas estreitas e tipadas, com separação clara entre leitura e escrita e validação determinística.",
+              "As especificações definem entradas esperadas, caminhos de recusa e gatilhos de escalamento à partida, permitindo validar o comportamento contra casos-limite reais antes do lançamento."
+            ],
+            bullets: [
+              "Ferramentas de consulta e análise só de leitura separadas de ações que alteram estado",
+              "Saídas estruturadas validadas contra esquemas antes de chegar aos operadores",
+              "Registo completo de chamadas a ferramentas e registos recuperados para depuração e auditoria"
             ]
           }
         ]

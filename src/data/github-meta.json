@@ -1,6 +1,6 @@
 {
-  "colherdesopa/fush": {
-    "repo": "colherdesopa/fush",
+  "franciscorcastro/fush": {
+    "repo": "franciscorcastro/fush",
     "stars": 0,
     "forks": 0,
     "pushedAt": "2026-11-17T01:05:52Z",
@@ -8,8 +8,8 @@
     "license": "GPL-2.0",
     "latestTag": "v0.2.6",
     "latestPublishedAt": "2026-11-17T01:07:49Z",
-    "latestUrl": "https://github.com/colherdesopa/fush/releases/tag/v0.2.6",
-    "htmlUrl": "https://github.com/colherdesopa/fush",
-    "fetchedAt": "2026-11-18T20:54:05.378Z"
+    "latestUrl": "https://github.com/franciscorcastro/fush/releases/tag/v0.2.6",
+    "htmlUrl": "https://github.com/franciscorcastro/fush",
+    "fetchedAt": "2026-11-23T16:52:23.671Z"
   }
 }

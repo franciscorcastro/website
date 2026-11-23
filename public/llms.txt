@@ -1,4 +1,4 @@
-# Francisco Castro (@colherdesopa)
+# Francisco Castro (@franciscorcastro)
 
 > Systems Analyst & Product Owner · Supply Chain & Transportation Technology · Blue Yonder LBS/TMS integrations · Bridging business and engineering · Porto, Portugal. Working across supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL architecture, agentic AI workflows, and Windows-native Rust CLI tooling.
 
@@ -6,7 +6,7 @@
 - CV (PDF, EN): https://francisco.nrio.eu/cv.pdf
 - CV (PDF, PT): https://francisco.nrio.eu/cv-pt.pdf
 - Email: fc@nrio.eu
-- GitHub: https://github.com/colherdesopa
+- GitHub: https://github.com/franciscorcastro
 - LinkedIn: https://www.linkedin.com/in/franciscorcastro/
 - Open to: supply chain, TMS/LBS integrations & product ownership, data & PostgreSQL architecture, agentic AI workflows & open-source collaboration
 
@@ -14,9 +14,9 @@
 
 Systems Analyst & Product Owner working in supply chain and transportation technology in Porto, Portugal — bridging business requirements and engineering delivery.
 
-At ProperInn, I help architect Blue Yonder LBS/TMS integrations, PostgreSQL data structures, and AI-backed software workflows for logistics and transportation companies. Outside client work, I build developer and CLI tooling in Rust such as fush.
+At ProperInn and AFACIS, I architect Blue Yonder LBS/TMS integrations, PostgreSQL data structures, and AI-backed software workflows. Outside client work, I build developer and transit tooling like fush (Rust) and nbus (Go/TypeScript).
 
-## Projects
+## Projects & Case Studies
 
 ### fush (v0.2.6)
 
@@ -26,7 +26,8 @@ A Windows-native shell delivering fish's ergonomics and scripting syntax without
 
 - Deep dive: https://francisco.nrio.eu/?project=fush
 - Language / License: Rust / GPL-2.0
-- GitHub: https://github.com/colherdesopa/fush (0 stars, pushed 2026-11-17)
+- GitHub: https://github.com/franciscorcastro/fush (pushed 2026-11-17)
+- Quick command: `gh repo view franciscorcastro/fush`
 - TAB completion for builtins, functions, PATH executables, files, and per-command rules via complete
 - Language runtime with indexing, and/or blocks, cartesian concatenation, char-wise globs, and universal variables (set -U)
 - Custom prompt support via status, set_color (fish names & 256-color), prompt_pwd, fish_add_path, and fish_prompt
@@ -48,10 +49,41 @@ A lightweight web app for checking next STCP buses by stop code or stop name wit
 - Zero external Go dependencies and zero runtime frontend libraries — embeds web/dist into a single ~7 MB binary via //go:embed
 - Interactive sandbox embedded in this portfolio plus a dedicated standalone route at /nbus/
 
+### Blue Yonder LBS / TMS Integrations (Case Study)
+
+Bridging transportation operations and engineering across Blue Yonder LBS/TMS integration boundaries.
+
+An anonymized architecture note on how I translate dispatch, routing, and carrier constraints into explicit integration contracts, resilient staging schemas, and testable handover specs between business stakeholders and engineering teams.
+
+- Deep dive: https://francisco.nrio.eu/?project=tms-integration-architecture
+- Language / License: Supply Chain · Integrations / Anonymized
+- Domain-first discovery turning freight & dispatch edge cases into clear functional and technical specifications
+- Explicit payload mapping, idempotent sync boundaries, and reconciliation checks across TMS/LBS and ERP systems
+- Staging and audit-trail tables in PostgreSQL so failed or partial messages stay observable and replayable
+- Structured acceptance criteria aligning operations teams, solution architects, and backend engineers
+
+### PostgreSQL & Agentic AI Workflows (Case Study)
+
+Spec-driven agentic AI workflows backed by normalized, indexed PostgreSQL schemas for operational software.
+
+How disciplined database design and spec-driven agent orchestration combine to make AI features reliable in logistics and enterprise workflows — emphasizing grounding, bounded tool access, and predictable data models.
+
+- Deep dive: https://francisco.nrio.eu/?project=agentic-logistics-workflows
+- Language / License: PostgreSQL · Agentic AI / Anonymized
+- Normalized PostgreSQL schema design with targeted indexing for high-volume operational queries and retrieval
+- Spec-driven agent constitutions and tool schemas that constrain actions to explicit, verifiable contracts
+- Retrieval-Augmented Generation (RAG) grounded in structured relational records instead of ad-hoc prompts
+- Human-in-the-loop checkpoints and audit logs for high-impact operational decisions
+
 ## Experience
 
-- **Systems Analyst**, ProperInn (Aug 2024 – Present · Porto, Portugal): Designing scalable PostgreSQL data structures, indexing and normalization strategies, Blue Yonder LBS/TMS integrations, and AI-focused software workflows for supply chain and transportation clients.
-- **Solutions Architect**, AFACIS (Aug 2024 – Present · Barcelona, Spain): Solutions architecture, systems design, and technical consulting bridging business needs and engineering delivery.
+- **Systems Analyst**, ProperInn (Aug 2024 – Present · Porto, Portugal): Bridging logistics operations and engineering delivery across supply chain, database architecture, and AI-backed software.
+  - Architecting Blue Yonder LBS/TMS integrations, mapping operational requirements into reliable sync contracts and system workflows.
+  - Designing normalized, indexed PostgreSQL data structures built to scale for high-volume transportation and logistics workloads.
+  - Defining product requirements, technical specs, and spec-driven agentic AI workflows for client software delivery.
+- **Solutions Architect**, AFACIS (Aug 2024 – Present · Barcelona, Spain): Solutions architecture, systems design, and technical consulting connecting business objectives with pragmatic engineering execution.
+  - Leading technical discovery and solutions architecture across client engagements, aligning domain constraints with maintainable system design.
+  - Translating stakeholder needs into clear architectural specifications, data models, and iterative delivery plans.
 - **Service Desk Agent**, Fujitsu Portugal (Sep 2023 – Jul 2024 · Braga, Portugal): Technical incident triage, troubleshooting, and multilingual user support across enterprise IT environments.
 - **Curricular Intern (19.6 / 20)**, Embassy of Portugal in Athens (Oct 2022 – Apr 2023 · Athens, Greece): Daily political and macroeconomic reporting (in coordination with AICEP), consular administration, cultural programming, diplomatic representation, cloud workflow transition, telephone routing redesign, and a consular productivity monitoring system.
 - **Porto Ambassador**, SPEAK - Share your world! (Oct 2020 – Sep 2022 · Porto, Portugal): Community coordination and intercultural exchange facilitation in Porto.

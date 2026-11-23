@@ -66,7 +66,7 @@ function buildLlmsTxt(): string {
     lines.push("");
   }
 
-  lines.push("## Projects");
+  lines.push("## Projects & Case Studies");
   lines.push("");
   for (const project of projects) {
     const meta = project.repo ? githubMeta[project.repo] : undefined;
@@ -83,7 +83,14 @@ function buildLlmsTxt(): string {
     }
     lines.push(`- Language / License: ${project.language} / ${project.license}`);
     if (meta) {
-      lines.push(`- GitHub: ${meta.htmlUrl} (${meta.stars} stars, pushed ${meta.pushedAt.slice(0, 10)})`);
+      const repoStats =
+        meta.stars > 0
+          ? `${meta.stars} stars, pushed ${meta.pushedAt.slice(0, 10)}`
+          : `pushed ${meta.pushedAt.slice(0, 10)}`;
+      lines.push(`- GitHub: ${meta.htmlUrl} (${repoStats})`);
+    }
+    if (project.quickCmd) {
+      lines.push(`- Quick command: \`${project.quickCmd}\``);
     }
     if (project.installCmd) {
       lines.push(`- Quick install: \`${project.installCmd}\``);
@@ -98,6 +105,11 @@ function buildLlmsTxt(): string {
   lines.push("");
   for (const exp of profile.experience) {
     lines.push(`- **${exp.role}**, ${exp.org} (${exp.period} · ${exp.location}): ${exp.description}`);
+    if (exp.highlights) {
+      for (const bullet of exp.highlights) {
+        lines.push(`  - ${bullet}`);
+      }
+    }
   }
   lines.push("");
 
@@ -337,56 +349,70 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
 
   /* Bio */
   const bioText = p.bio.join(" ");
-  doc.font(FONT_REGULAR).fontSize(8.3).fillColor(INK_SEC);
-  const bioH = doc.heightOfString(bioText, { width: WIDTH, lineGap: 1.6 });
-  doc.text(bioText, LEFT, y, { width: WIDTH, lineGap: 1.6 });
-  y += bioH + 11;
+  doc.font(FONT_REGULAR).fontSize(8.1).fillColor(INK_SEC);
+  const bioH = doc.heightOfString(bioText, { width: WIDTH, lineGap: 1.5 });
+  doc.text(bioText, LEFT, y, { width: WIDTH, lineGap: 1.5 });
+  y += bioH + 8;
 
   /* Experience */
   y = drawSectionHeader(labels.experience, LEFT, WIDTH, y);
   for (const exp of p.experience) {
     const titleText = `${exp.role} — ${exp.org}`;
     const rightMeta = `${exp.period} · ${exp.location}`;
-    doc.font(FONT_BOLD).fontSize(8.6);
-    const titleH = doc.heightOfString(titleText, { width: WIDTH - 195 });
-    doc.font(FONT_REGULAR).fontSize(7.8);
-    const metaH = doc.heightOfString(rightMeta, { width: 195 });
+    doc.font(FONT_BOLD).fontSize(8.4);
+    const titleH = doc.heightOfString(titleText, { width: WIDTH - 195, lineGap: 1.6 });
+    doc.font(FONT_REGULAR).fontSize(7.6);
+    const metaH = doc.heightOfString(rightMeta, { width: 195, lineGap: 1.6 });
 
-    doc.font(FONT_BOLD).fontSize(8.6).fillColor(INK).text(titleText, LEFT, y, {
-      width: WIDTH - 195
+    doc.font(FONT_BOLD).fontSize(8.4).fillColor(INK).text(titleText, LEFT, y, {
+      width: WIDTH - 195,
+      lineGap: 1.6
     });
     doc
       .font(FONT_REGULAR)
-      .fontSize(7.8)
+      .fontSize(7.6)
       .fillColor(INK_MUTED)
-      .text(rightMeta, LEFT + WIDTH - 195, y + 0.5, { width: 195, align: "right" });
-    y += Math.max(titleH, metaH) + 2;
+      .text(rightMeta, LEFT + WIDTH - 195, y + 0.5, { width: 195, align: "right", lineGap: 1.6 });
+    y += Math.max(titleH, metaH) + 1.5;
 
-    doc.font(FONT_REGULAR).fontSize(8).fillColor(INK_SEC);
-    const descH = doc.heightOfString(exp.description, { width: WIDTH, lineGap: 1.3 });
-    doc.text(exp.description, LEFT, y, { width: WIDTH, lineGap: 1.3 });
-    y += descH + 6.5;
+    if (exp.highlights && exp.highlights.length > 0) {
+      for (const bullet of exp.highlights) {
+        const bulletText = `• ${bullet}`;
+        doc.font(FONT_REGULAR).fontSize(7.6).fillColor(INK_SEC);
+        const bh = doc.heightOfString(bulletText, { width: WIDTH - 6, lineGap: 1.2 });
+        doc.text(bulletText, LEFT + 4, y, { width: WIDTH - 6, lineGap: 1.2 });
+        y += bh + 1.5;
+      }
+      y += 3.5;
+    } else {
+      doc.font(FONT_REGULAR).fontSize(7.7).fillColor(INK_SEC);
+      const descH = doc.heightOfString(exp.description, { width: WIDTH, lineGap: 1.2 });
+      doc.text(exp.description, LEFT, y, { width: WIDTH, lineGap: 1.2 });
+      y += descH + 3.8;
+    }
   }
 
-  y += 3;
+  y += 1.5;
 
-  /* Projects */
+  /* Projects (software projects only — enterprise architecture work is captured in Experience) */
   y = drawSectionHeader(labels.projects, LEFT, WIDTH, y);
-  for (const proj of projList) {
+  const cvProjects = projList.filter((proj) => proj.kind !== "case-study");
+  for (const proj of cvProjects) {
     const meta = proj.repo ? githubMeta[proj.repo] : undefined;
     const version = meta?.latestTag ?? proj.version;
     const headerLeft = `${proj.name} (${version} · ${proj.language} · ${proj.license})`;
-    const repoLink = meta?.htmlUrl ?? proj.links[0]?.href;
+    const repoLink = meta?.htmlUrl ?? proj.links[0]?.href ?? (proj.liveAppHref ? `${SITE_URL}${proj.liveAppHref}` : undefined);
 
-    doc.font(FONT_BOLD).fontSize(8.6);
-    const headH = doc.heightOfString(headerLeft, { width: WIDTH - 175 });
-    doc.font(FONT_BOLD).fontSize(8.6).fillColor(INK).text(headerLeft, LEFT, y, {
-      width: WIDTH - 175
+    doc.font(FONT_BOLD).fontSize(8.4);
+    const headH = doc.heightOfString(headerLeft, { width: WIDTH - 175, lineGap: 1.6 });
+    doc.font(FONT_BOLD).fontSize(8.4).fillColor(INK).text(headerLeft, LEFT, y, {
+      width: WIDTH - 175,
+      lineGap: 1.6
     });
     if (repoLink) {
       doc
         .font(FONT_REGULAR)
-        .fontSize(7.8)
+        .fontSize(7.6)
         .fillColor(INK_MUTED)
         .text(repoLink.replace("https://", ""), LEFT + WIDTH - 175, y + 0.5, {
           width: 175,
@@ -394,13 +420,13 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
           link: repoLink
         });
     }
-    y += headH + 2;
+    y += headH + 1.5;
 
     const projBody = `${proj.tagline} ${proj.summary}`;
-    doc.font(FONT_REGULAR).fontSize(8).fillColor(INK_SEC);
-    const bodyH = doc.heightOfString(projBody, { width: WIDTH, lineGap: 1.3 });
-    doc.text(projBody, LEFT, y, { width: WIDTH, lineGap: 1.3 });
-    y += bodyH + 9;
+    doc.font(FONT_REGULAR).fontSize(7.7).fillColor(INK_SEC);
+    const bodyH = doc.heightOfString(projBody, { width: WIDTH, lineGap: 1.2 });
+    doc.text(projBody, LEFT, y, { width: WIDTH, lineGap: 1.2 });
+    y += bodyH + 5.5;
   }
 
   /* Two columns: Left (Skills + Languages) | Right (Education + Volunteering) */
@@ -412,77 +438,80 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
   let leftY = drawSectionHeader(labels.skills, colLeftX, colW, y);
   for (const group of p.skillGroups) {
     const line = `${group.title}: ${group.items.join(", ")}`;
-    doc.font(FONT_BOLD).fontSize(7.9).fillColor(INK).text(`${group.title}: `, colLeftX, leftY, {
+    doc.font(FONT_BOLD).fontSize(7.7).fillColor(INK).text(`${group.title}: `, colLeftX, leftY, {
       continued: true,
-      width: colW
-    });
-    doc.font(FONT_REGULAR).fontSize(7.9).fillColor(INK_SEC).text(group.items.join(", "), {
       width: colW,
-      lineGap: 1.2
+      lineGap: 1.4
     });
-    doc.font(FONT_REGULAR).fontSize(7.9);
-    const h = doc.heightOfString(line, { width: colW, lineGap: 1.2 });
-    leftY = Math.max(leftY + h, doc.y) + 4;
+    doc.font(FONT_REGULAR).fontSize(7.7).fillColor(INK_SEC).text(group.items.join(", "), {
+      width: colW,
+      lineGap: 1.4
+    });
+    doc.font(FONT_REGULAR).fontSize(7.7);
+    const h = doc.heightOfString(line, { width: colW, lineGap: 1.4 });
+    leftY = Math.max(leftY + h, doc.y) + 3.5;
   }
 
-  leftY += 5;
+  leftY += 4;
   leftY = drawSectionHeader(labels.languages, colLeftX, colW, leftY);
   const langLine = p.languages.map((l) => `${l.name} (${l.level})`).join(" · ");
-  doc.font(FONT_REGULAR).fontSize(7.9).fillColor(INK_SEC);
-  const langH = doc.heightOfString(langLine, { width: colW, lineGap: 1.3 });
-  doc.text(langLine, colLeftX, leftY, { width: colW, lineGap: 1.3 });
-  leftY += langH + 5;
+  doc.font(FONT_REGULAR).fontSize(7.7).fillColor(INK_SEC);
+  const langH = doc.heightOfString(langLine, { width: colW, lineGap: 1.4 });
+  doc.text(langLine, colLeftX, leftY, { width: colW, lineGap: 1.4 });
+  leftY += langH + 4;
 
   let rightY = drawSectionHeader(labels.education, colRightX, colW, y);
   for (const edu of p.education) {
-    doc.font(FONT_BOLD).fontSize(8);
-    const schoolH = doc.heightOfString(edu.school, { width: colW - 86 });
-    doc.font(FONT_REGULAR).fontSize(7.5);
-    const periodH = doc.heightOfString(edu.period, { width: 86 });
+    doc.font(FONT_BOLD).fontSize(7.8);
+    const schoolH = doc.heightOfString(edu.school, { width: colW - 86, lineGap: 1.8 });
+    doc.font(FONT_REGULAR).fontSize(7.3);
+    const periodH = doc.heightOfString(edu.period, { width: 86, lineGap: 1.8 });
 
-    doc.font(FONT_BOLD).fontSize(8).fillColor(INK).text(edu.school, colRightX, rightY, {
-      width: colW - 86
+    doc.font(FONT_BOLD).fontSize(7.8).fillColor(INK).text(edu.school, colRightX, rightY, {
+      width: colW - 86,
+      lineGap: 1.8
     });
     doc
       .font(FONT_REGULAR)
-      .fontSize(7.5)
+      .fontSize(7.3)
       .fillColor(INK_MUTED)
       .text(edu.period, colRightX + colW - 86, rightY, { width: 86, align: "right" });
     rightY += Math.max(schoolH, periodH) + 1.5;
 
     const sub = edu.note ? `${edu.degree} — ${edu.note}` : edu.degree;
-    doc.font(FONT_REGULAR).fontSize(7.6).fillColor(INK_SEC);
-    const subH = doc.heightOfString(sub, { width: colW, lineGap: 1.2 });
-    doc.text(sub, colRightX, rightY, { width: colW, lineGap: 1.2 });
-    rightY += subH + 4.5;
+    doc.font(FONT_REGULAR).fontSize(7.4).fillColor(INK_SEC);
+    const subH = doc.heightOfString(sub, { width: colW, lineGap: 1.3 });
+    doc.text(sub, colRightX, rightY, { width: colW, lineGap: 1.3 });
+    rightY += subH + 3.5;
   }
 
-  rightY += 3;
+  rightY += 2.5;
   rightY = drawSectionHeader(labels.volunteering, colRightX, colW, rightY);
   for (const vol of p.volunteering) {
-    doc.font(FONT_BOLD).fontSize(7.9);
-    const orgH = doc.heightOfString(vol.org, { width: colW - 86 });
-    doc.font(FONT_REGULAR).fontSize(7.4);
-    const periodH = doc.heightOfString(vol.period, { width: 86 });
+    doc.font(FONT_BOLD).fontSize(7.7);
+    const orgH = doc.heightOfString(vol.org, { width: colW - 86, lineGap: 2 });
+    doc.font(FONT_REGULAR).fontSize(7.2);
+    const periodH = doc.heightOfString(vol.period, { width: 86, lineGap: 2 });
 
-    doc.font(FONT_BOLD).fontSize(7.9).fillColor(INK).text(vol.org, colRightX, rightY, {
-      width: colW - 86
+    doc.font(FONT_BOLD).fontSize(7.7).fillColor(INK).text(vol.org, colRightX, rightY, {
+      width: colW - 86,
+      lineGap: 2
     });
     doc
       .font(FONT_REGULAR)
-      .fontSize(7.4)
+      .fontSize(7.2)
       .fillColor(INK_MUTED)
       .text(vol.period, colRightX + colW - 86, rightY, { width: 86, align: "right" });
     rightY += Math.max(orgH, periodH) + 1.5;
 
     const volSub = vol.note ? `${vol.role} — ${vol.note}` : vol.role;
-    doc.font(FONT_REGULAR).fontSize(7.5).fillColor(INK_SEC);
-    const volH = doc.heightOfString(volSub, { width: colW, lineGap: 1.2 });
-    doc.text(volSub, colRightX, rightY, { width: colW, lineGap: 1.2 });
-    rightY += volH + 4;
+    doc.font(FONT_REGULAR).fontSize(7.3).fillColor(INK_SEC);
+    const volH = doc.heightOfString(volSub, { width: colW, lineGap: 1.3 });
+    doc.text(volSub, colRightX, rightY, { width: colW, lineGap: 1.3 });
+    rightY += volH + 3.5;
   }
 
-  y = Math.max(leftY, rightY) + 8;
+  y = Math.max(leftY, rightY) + 6;
 
   /* Featured Certifications */
   y = drawSectionHeader(labels.certifications, LEFT, WIDTH, y);
@@ -491,21 +520,22 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
     const rightText = cert.license
       ? `${cert.authority} · ${cert.date} · ${cert.license}`
       : `${cert.authority} · ${cert.date}`;
-    doc.font(FONT_BOLD).fontSize(7.9);
-    const nameH = doc.heightOfString(cert.name, { width: WIDTH - 235 });
-    doc.font(FONT_REGULAR).fontSize(7.5);
-    const rightH = doc.heightOfString(rightText, { width: 235 });
+    doc.font(FONT_BOLD).fontSize(7.7);
+    const nameH = doc.heightOfString(cert.name, { width: WIDTH - 235, lineGap: 1.8 });
+    doc.font(FONT_REGULAR).fontSize(7.3);
+    const rightH = doc.heightOfString(rightText, { width: 235, lineGap: 1.8 });
 
-    doc.font(FONT_BOLD).fontSize(7.9).fillColor(INK).text(cert.name, LEFT, y, {
+    doc.font(FONT_BOLD).fontSize(7.7).fillColor(INK).text(cert.name, LEFT, y, {
       width: WIDTH - 235,
+      lineGap: 1.8,
       link: cert.url || undefined
     });
     doc
       .font(FONT_REGULAR)
-      .fontSize(7.5)
+      .fontSize(7.3)
       .fillColor(INK_MUTED)
       .text(rightText, LEFT + WIDTH - 235, y, { width: 235, align: "right" });
-    y += Math.max(nameH, rightH) + 2.5;
+    y += Math.max(nameH, rightH) + 2;
   }
 
   /* Footer */

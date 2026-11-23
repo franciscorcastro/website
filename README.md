@@ -1,6 +1,6 @@
 # Francisco Castro — Portfolio (`francisco.nrio.eu`)
 
-TypeScript + Vite portfolio site for Francisco Castro (`@colherdesopa`), built with an `fx.sh`-inspired monochrome terminal aesthetic in a full-width responsive layout (light theme default, dark mode toggle, `Ctrl/Cmd+K` or `/` command palette).
+TypeScript + Vite portfolio site for Francisco Castro (`@franciscorcastro`), built with an `fx.sh`-inspired monochrome terminal aesthetic in a full-width responsive layout (light theme default, dark mode toggle, `Ctrl/Cmd+K` or `/` command palette).
 
 ## Structure
 
@@ -25,7 +25,7 @@ Append a typed `Project` object to `projects` in `src/data/projects.ts`:
 {
   slug: "my-project",
   name: "my-project",
-  repo: "colherdesopa/my-project", // optional: enables `bun run sync`
+  repo: "franciscorcastro/my-project", // optional: enables `bun run sync`
   featured: false, // true spans full width on desktop
   version: "v0.1.0",
   language: "Rust",
@@ -40,7 +40,7 @@ Append a typed `Project` object to `projects` in `src/data/projects.ts`:
   installLabel: "install", // optional
   installCmd: "cargo install my-project", // optional
   links: [
-    { label: "source", href: "https://github.com/colherdesopa/my-project" }
+    { label: "source", href: "https://github.com/franciscorcastro/my-project" }
   ],
   deepDive: { // optional: enables ?project=my-project view
     overview: "Architectural background and problem statement.",
@@ -78,7 +78,7 @@ Individual commands:
 
 This repository is currently private. On GitHub Free, GitHub Pages requires a public repository:
 
-1. Add a DNS `CNAME` record for `francisco` on `nrio.eu` pointing to `colherdesopa.github.io`.
-2. Open **Settings → General → Danger Zone → Change visibility → Public** on `colherdesopa/website`.
+1. Add a DNS `CNAME` record for `francisco` on `nrio.eu` pointing to `franciscorcastro.github.io`.
+2. Open **Settings → General → Danger Zone → Change visibility → Public** on `franciscorcastro/website`.
 3. Open **Settings → Pages → Source**, select **GitHub Actions**, and set the custom domain to `francisco.nrio.eu` (with **Enforce HTTPS** enabled once DNS propagates).
 4. Push to `main` (or trigger **Deploy portfolio to GitHub Pages** manually) to publish at `https://francisco.nrio.eu/`.

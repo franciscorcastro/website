@@ -3,8 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "portless": "francisco",
   "scripts": {
-    "dev": "vite --port 4173",
+    "dev": "vite",
     "sync": "bun run scripts/sync-github.ts",
     "assets": "bun run scripts/generate-assets.ts",
     "build": "bun run typecheck && vite build",

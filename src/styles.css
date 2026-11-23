@@ -287,13 +287,79 @@ ol {
   color: var(--muted-foreground);
 }
 
-/* Hero — full width */
-.hero-content {
+/* Hero — full width with framed portrait */
+.hero-grid {
   width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 
-.hero-cmd {
+.hero-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.hero-portrait-wrap {
+  margin: 0;
+  order: -1;
+  width: 112px;
+  aspect-ratio: 5 / 6;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--card);
+  overflow: hidden;
+  transition: border-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hero-portrait-wrap:hover {
+  border-color: var(--border-strong);
+}
+
+.hero-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  filter: grayscale(100%) contrast(1.03);
+  transition: filter 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.dark .hero-portrait {
+  filter: grayscale(100%) contrast(1.05) brightness(0.9);
+}
+
+.hero-portrait-wrap:hover .hero-portrait,
+.hero-portrait:focus-visible {
+  filter: grayscale(0%) contrast(1);
+}
+
+html.dark .hero-portrait-wrap:hover .hero-portrait {
+  filter: grayscale(0%) contrast(1) brightness(0.96);
+}
+
+@media (min-width: 768px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) 204px;
+    gap: 28px 48px;
+  }
+
+  .hero-portrait-wrap {
+    order: 0;
+    width: 204px;
+    justify-self: end;
+  }
+}
+
+.hero-cmd,
+.detail-cmd {
   max-width: 560px;
+}
+
+.detail-cmd {
+  margin-top: 16px;
 }
 
 .hero-kicker {
@@ -303,7 +369,7 @@ ol {
   gap: 8px;
   font-size: 13px;
   color: var(--muted-foreground);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .hero-kicker strong {
@@ -326,7 +392,15 @@ ol {
   font-weight: 600;
   color: var(--foreground);
   letter-spacing: -0.02em;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
+}
+
+.hero-subtitle {
+  max-width: 66ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--foreground);
+  margin-bottom: 18px;
 }
 
 .hero-bio {
@@ -343,8 +417,8 @@ ol {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
-  margin-bottom: 24px;
+  gap: 10px 14px;
+  margin-bottom: 0;
 }
 
 .btn-primary {
@@ -727,6 +801,28 @@ ol {
   font-size: 12.5px;
   line-height: 1.55;
   color: var(--muted-foreground);
+}
+
+.cv-ledger-highlights {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cv-ledger-highlights li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.cv-ledger-highlights li::before {
+  content: "-";
+  position: absolute;
+  left: 0;
+  color: var(--subtle-foreground);
 }
 
 /* Compressed 2-column split inside CV: Skills/Languages | Education/Volunteering */

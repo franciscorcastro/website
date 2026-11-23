@@ -382,6 +382,21 @@ function renderProjectDetail(slug: string): void {
     headInner.appendChild(linksRow);
   }
 
+  if (project.quickCmd) {
+    const cmdBar = el("div", "cmd-bar detail-cmd");
+    const code = el("code");
+    const prompt = el("span", "cmd-prompt", "$");
+    prompt.setAttribute("aria-hidden", "true");
+    code.appendChild(prompt);
+    code.appendChild(el("span", undefined, project.quickCmd));
+    const copyBtn = el("button", "copy-btn", ui.copy.copy);
+    copyBtn.type = "button";
+    attachCopyHandler(copyBtn, () => project.quickCmd ?? "");
+    cmdBar.appendChild(code);
+    cmdBar.appendChild(copyBtn);
+    headInner.appendChild(cmdBar);
+  }
+
   headBand.appendChild(headInner);
   detailView.appendChild(headBand);
 
@@ -689,18 +704,29 @@ function renderHero(): void {
 
   const headlineEl = document.getElementById("hero-headline");
   const locEl = document.getElementById("hero-location");
-  const cmdEl = document.getElementById("hero-cmd-text");
+  const subtitleEl = document.getElementById("hero-subtitle");
   const bioEl = document.getElementById("hero-bio");
   const heroViewProjectsEl = document.getElementById("hero-view-projects");
+  const heroCvBtnEl = document.getElementById("hero-cv-btn") as HTMLAnchorElement | null;
+  const heroCvLabelEl = document.getElementById("hero-cv-label");
   const heroEmailEl = document.getElementById("hero-email-link") as HTMLAnchorElement | null;
+  const heroPortraitEl = document.getElementById("hero-portrait") as HTMLImageElement | null;
 
-  if (headlineEl) headlineEl.textContent = profile.headline;
+  if (headlineEl) headlineEl.textContent = profile.roleTitle;
   if (locEl) locEl.textContent = profile.location;
-  if (cmdEl) cmdEl.textContent = profile.quickCmd;
+  if (subtitleEl) subtitleEl.textContent = profile.subtitle;
   if (heroViewProjectsEl) heroViewProjectsEl.textContent = ui.hero.viewProjects;
+  if (heroCvBtnEl) {
+    heroCvBtnEl.href = ui.sections.cvPdfHref;
+    heroCvBtnEl.download = ui.sections.cvPdfFilename;
+  }
+  if (heroCvLabelEl) heroCvLabelEl.textContent = ui.hero.downloadCv;
   if (heroEmailEl) {
     heroEmailEl.textContent = profile.email;
     heroEmailEl.href = `mailto:${profile.email}`;
+  }
+  if (heroPortraitEl) {
+    heroPortraitEl.alt = ui.hero.portraitAlt;
   }
 
   if (bioEl) {
@@ -720,9 +746,20 @@ function renderProjects(): void {
 
   if (projectsHeading) projectsHeading.textContent = ui.sections.projectsTitle;
   if (projectsMeta) {
-    const noun =
-      projectList.length === 1 ? ui.sections.projectSingular : ui.sections.projectPlural;
-    projectsMeta.textContent = `${projectList.length} ${noun}`;
+    const softwareCount = projectList.filter((p) => p.kind !== "case-study").length;
+    const caseStudyCount = projectList.filter((p) => p.kind === "case-study").length;
+    const parts: string[] = [];
+    if (softwareCount > 0) {
+      parts.push(
+        `${softwareCount} ${softwareCount === 1 ? ui.sections.projectSingular : ui.sections.projectPlural}`
+      );
+    }
+    if (caseStudyCount > 0) {
+      parts.push(
+        `${caseStudyCount} ${caseStudyCount === 1 ? ui.sections.caseStudySingular : ui.sections.caseStudyPlural}`
+      );
+    }
+    projectsMeta.textContent = parts.join(" · ");
   }
 
   if (!projectsGrid) return;
@@ -730,6 +767,7 @@ function renderProjects(): void {
 
   projectList.forEach((project) => {
     const resolved = resolveProjectMeta(project);
+    const isCaseStudy = project.kind === "case-study";
     const card = el("article", `project-card${project.featured ? " featured" : ""}`);
     card.id = `project-${project.slug}`;
 
@@ -771,8 +809,8 @@ function renderProjects(): void {
     if (project.deepDive) {
       const diveLink = el(
         "a",
-        project.liveAppHref ? "btn-secondary" : "btn-primary",
-        ui.projects.deepDiveLink
+        project.liveAppHref || isCaseStudy ? "btn-secondary" : "btn-primary",
+        isCaseStudy ? ui.projects.readNoteLink : ui.projects.deepDiveLink
       );
       diveLink.href = `?project=${encodeURIComponent(project.slug)}`;
       diveLink.addEventListener("click", (e) => {
@@ -796,7 +834,13 @@ function renderProjects(): void {
     if (project.highlights.length > 0) {
       const side = el("div", "project-side");
       const box = el("div", "project-box");
-      box.appendChild(el("span", "project-box-label", ui.projects.highlightsTitle));
+      box.appendChild(
+        el(
+          "span",
+          "project-box-label",
+          isCaseStudy ? ui.projects.caseStudyHighlightsTitle : ui.projects.highlightsTitle
+        )
+      );
       const ul = el("ul", "project-highlights-list");
       project.highlights.forEach((item) => {
         ul.appendChild(el("li", undefined, item));
@@ -851,6 +895,13 @@ function renderCv(): void {
       const mainCol = el("div", "cv-ledger-main");
       mainCol.appendChild(roleCol);
       mainCol.appendChild(descCol);
+      if (item.highlights && item.highlights.length > 0) {
+        const ul = el("ul", "cv-ledger-highlights");
+        item.highlights.forEach((bullet) => {
+          ul.appendChild(el("li", undefined, bullet));
+        });
+        mainCol.appendChild(ul);
+      }
 
       row.appendChild(periodCol);
       row.appendChild(mainCol);

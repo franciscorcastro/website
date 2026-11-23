@@ -17,6 +17,8 @@ export interface UiCopy {
   };
   hero: {
     viewProjects: string;
+    downloadCv: string;
+    portraitAlt: string;
   };
   copy: {
     copy: string;
@@ -27,6 +29,8 @@ export interface UiCopy {
     projectsTitle: string;
     projectSingular: string;
     projectPlural: string;
+    caseStudySingular: string;
+    caseStudyPlural: string;
     cvTitle: string;
     cvMeta: string;
     cvDownloadLabel: string;
@@ -48,7 +52,9 @@ export interface UiCopy {
   };
   projects: {
     highlightsTitle: string;
+    caseStudyHighlightsTitle: string;
     deepDiveLink: string;
+    readNoteLink: string;
     tryLiveLink: string;
     sandboxTitle: string;
     sandboxMeta: string;
@@ -117,7 +123,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
   en: {
     pageTitle: "Francisco Castro — Systems Analyst & Product Owner",
     pageDescription:
-      "Portfolio of Francisco Castro (colherdesopa) — Systems Analyst & Product Owner based in Porto, Portugal. Supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL, agentic AI workflows, and Windows-native Rust tooling.",
+      "Portfolio of Francisco Castro (franciscorcastro) — Systems Analyst & Product Owner based in Porto, Portugal. Supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL, agentic AI workflows, and Windows-native Rust tooling.",
     nav: {
       projects: "projects",
       cv: "cv",
@@ -131,7 +137,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
       themeDark: "theme: dark"
     },
     hero: {
-      viewProjects: "view projects"
+      viewProjects: "view projects",
+      downloadCv: "download cv",
+      portraitAlt: "Portrait of Francisco Castro"
     },
     copy: {
       copy: "copy",
@@ -139,9 +147,11 @@ export const uiCopy: Record<Locale, UiCopy> = {
       unsupported: "unsupported"
     },
     sections: {
-      projectsTitle: "Projects",
+      projectsTitle: "Projects & Case Studies",
       projectSingular: "project",
       projectPlural: "projects",
+      caseStudySingular: "case study",
+      caseStudyPlural: "case studies",
       cvTitle: "CV",
       cvMeta: "experience · skills · education · certifications",
       cvDownloadLabel: "download pdf",
@@ -164,7 +174,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     },
     projects: {
       highlightsTitle: "key capabilities",
+      caseStudyHighlightsTitle: "key practices",
       deepDiveLink: "deep dive →",
+      readNoteLink: "read note →",
       tryLiveLink: "try live →",
       sandboxTitle: "Live Sandbox",
       sandboxMeta: "interactive · stcp porto",
@@ -234,7 +246,7 @@ export const uiCopy: Record<Locale, UiCopy> = {
   pt: {
     pageTitle: "Francisco Castro — Analista de Sistemas e Product Owner",
     pageDescription:
-      "Portefólio de Francisco Castro (colherdesopa) — Analista de Sistemas e Product Owner no Porto, Portugal. Tecnologia de supply chain e transportes, integrações Blue Yonder LBS/TMS, PostgreSQL, IA agêntica e ferramentas em Rust.",
+      "Portefólio de Francisco Castro (franciscorcastro) — Analista de Sistemas e Product Owner no Porto, Portugal. Tecnologia de supply chain e transportes, integrações Blue Yonder LBS/TMS, PostgreSQL, IA agêntica e ferramentas em Rust.",
     nav: {
       projects: "projetos",
       cv: "cv",
@@ -248,7 +260,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
       themeDark: "tema: escuro"
     },
     hero: {
-      viewProjects: "ver projetos"
+      viewProjects: "ver projetos",
+      downloadCv: "descarregar cv",
+      portraitAlt: "Retrato de Francisco Castro"
     },
     copy: {
       copy: "copiar",
@@ -256,9 +270,11 @@ export const uiCopy: Record<Locale, UiCopy> = {
       unsupported: "não suportado"
     },
     sections: {
-      projectsTitle: "Projetos",
+      projectsTitle: "Projetos e Casos de Estudo",
       projectSingular: "projeto",
       projectPlural: "projetos",
+      caseStudySingular: "caso de estudo",
+      caseStudyPlural: "casos de estudo",
       cvTitle: "CV",
       cvMeta: "experiência · competências · formação · certificações",
       cvDownloadLabel: "descarregar pdf",
@@ -281,7 +297,9 @@ export const uiCopy: Record<Locale, UiCopy> = {
     },
     projects: {
       highlightsTitle: "principais funcionalidades",
+      caseStudyHighlightsTitle: "práticas-chave",
       deepDiveLink: "explorar →",
+      readNoteLink: "ler nota →",
       tryLiveLink: "experimentar →",
       sandboxTitle: "Sandbox ao vivo",
       sandboxMeta: "interativo · stcp porto",
