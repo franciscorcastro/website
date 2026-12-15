@@ -1,6 +1,6 @@
 # Francisco Castro (@franciscorcastro)
 
-> Systems Analyst & Product Owner · Supply Chain & Transportation Technology · Blue Yonder LBS/TMS integrations · Bridging business and engineering · Porto, Portugal. Working across supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL architecture, agentic AI workflows, and Windows-native Rust CLI tooling.
+> Systems Analyst & Product Owner · Supply Chain & Transportation Technology · Blue Yonder LBS/TMS integrations · Bridging business and engineering · Porto, Portugal. Working across supply chain & transportation tech, Blue Yonder LBS/TMS integrations, transportation optimization, agentic AI workflows, and developer tooling.
 
 - Website: https://francisco.nrio.eu/
 - CV (PDF, EN): https://francisco.nrio.eu/cv.pdf
@@ -8,15 +8,14 @@
 - Email: fc@nrio.eu
 - GitHub: https://github.com/franciscorcastro
 - LinkedIn: https://www.linkedin.com/in/franciscorcastro/
-- Open to: supply chain, TMS/LBS integrations & product ownership, data & PostgreSQL architecture, agentic AI workflows & open-source collaboration
 
 ## Bio
 
 Systems Analyst & Product Owner working in supply chain and transportation technology in Porto, Portugal — bridging business requirements and engineering delivery.
 
-At ProperInn and AFACIS, I architect Blue Yonder LBS/TMS integrations, PostgreSQL data structures, and AI-backed software workflows. Outside client work, I build developer and transit tooling like fush (Rust) and nbus (Go/TypeScript).
+At ProperInn and AFACIS, I architect Blue Yonder LBS/TMS integrations, data structures, and AI-backed software workflows. Outside client work, I build developer and transit tooling like fush (Rust) and nbus (Go/TypeScript).
 
-## Projects & Case Studies
+## Personal Projects
 
 ### fush (v0.2.6)
 
@@ -24,8 +23,7 @@ Friendly Unleashed Shell — fish-like syntax, Windows-native, written in Rust.
 
 A Windows-native shell delivering fish's ergonomics and scripting syntax without Cygwin, MSYS2, or WSL. Built around CreateProcess and ConPTY for native Windows startup speed and direct process spawning.
 
-- Deep dive: https://francisco.nrio.eu/?project=fush
-- Language / License: Rust / GPL-2.0
+- Domain / License: Rust / GPL-2.0
 - GitHub: https://github.com/franciscorcastro/fush (pushed 2026-11-17)
 - Quick command: `gh repo view franciscorcastro/fush`
 - TAB completion for builtins, functions, PATH executables, files, and per-command rules via complete
@@ -38,48 +36,66 @@ A Windows-native shell delivering fish's ergonomics and scripting syntax without
 
 Fast, minimal live STCP bus arrivals lookup for Porto — Go single binary + vanilla TypeScript.
 
-A lightweight web app for checking next STCP buses by stop code or stop name without heavy transit apps. Built with a zero-dependency Go backend that proxies and caches STCP's realtime API, paired with a strict TypeScript frontend you can test right here or on the dedicated /nbus/ page.
+A lightweight web app for checking next STCP buses by stop code or stop name without heavy transit apps. Built with a zero-dependency Go backend that proxies and caches STCP's realtime API, paired with a strict TypeScript frontend on the dedicated /nbus/ page.
 
-- Deep dive: https://francisco.nrio.eu/?project=nbus
 - Live app: https://francisco.nrio.eu/nbus/
-- Language / License: Go / TypeScript / Private
+- Domain / License: Go / TypeScript / Private
 - Instant stop search by code (e.g. LFC, BCM1) or name (e.g. Bolhão, Casa da Música) with diacritic-aware exact-code ranking
 - Live GTFS-RT arrivals via stcp.pt with 20s auto-refresh, clear live vs scheduled status badges, and XhYmins formatting over 60 min
 - Keyboard-first UX (/ to focus, ↑↓ to pick, r to refresh), line filter pills, pinned & recent stops in localStorage, and shareable ?stop=CODE URLs
 - Zero external Go dependencies and zero runtime frontend libraries — embeds web/dist into a single ~7 MB binary via //go:embed
-- Interactive sandbox embedded in this portfolio plus a dedicated standalone route at /nbus/
+- Available live as a standalone web app at /nbus/
 
-### Blue Yonder LBS / TMS Integrations (Case Study)
+### ingot (pre-alpha)
 
-Bridging transportation operations and engineering across Blue Yonder LBS/TMS integration boundaries.
+Linux, cast for Windows — a hardened, minimal WSL2 distribution built on pinned Arch Linux snapshots.
 
-An anonymized architecture note on how I translate dispatch, routing, and carrier constraints into explicit integration contracts, resilient staging schemas, and testable handover specs between business stakeholders and engineering teams.
+A security-first WSL2 distribution that isolates Linux workloads from Windows by default: no C: automount, no Windows interop, password-gated sudo-rs, default-deny nftables firewall, and tested Arch Linux Archive snapshots.
 
-- Deep dive: https://francisco.nrio.eu/?project=tms-integration-architecture
-- Language / License: Supply Chain · Integrations / Anonymized
-- Domain-first discovery turning freight & dispatch edge cases into clear functional and technical specifications
-- Explicit payload mapping, idempotent sync boundaries, and reconciliation checks across TMS/LBS and ERP systems
-- Staging and audit-trail tables in PostgreSQL so failed or partial messages stay observable and replayable
-- Structured acceptance criteria aligning operations teams, solution architects, and backend engineers
+- Domain / License: Rust / Arch Linux (WSL2) / AGPL-3.0
+- Secure by default: no /mnt/c automount, no Windows interop, sudo-rs with password, and nftables default-deny inbound
+- Pinned Arch Linux Archive snapshots shipped on a monthly tested cadence — fresh packages without rolling breakage
+- Native ext4 workflow inside WSL2 with Rust-based in-image tooling and the ingot CLI to deliberately relax isolation
+- Planned narrow Windows bridge for SSH keys, Git credentials, and Windows Hello for sudo without exposing the host filesystem
 
-### PostgreSQL & Agentic AI Workflows (Case Study)
+## Selected Work
 
-Spec-driven agentic AI workflows backed by normalized, indexed PostgreSQL schemas for operational software.
+### Transportation Optimization Suite
 
-How disciplined database design and spec-driven agent orchestration combine to make AI features reliable in logistics and enterprise workflows — emphasizing grounding, bounded tool access, and predictable data models.
+High-performance transportation optimizers built for vehicle routing, 3D load packing, and freight rating.
 
-- Deep dive: https://francisco.nrio.eu/?project=agentic-logistics-workflows
-- Language / License: PostgreSQL · Agentic AI / Anonymized
-- Normalized PostgreSQL schema design with targeted indexing for high-volume operational queries and retrieval
-- Spec-driven agent constitutions and tool schemas that constrain actions to explicit, verifiable contracts
-- Retrieval-Augmented Generation (RAG) grounded in structured relational records instead of ad-hoc prompts
-- Human-in-the-loop checkpoints and audit logs for high-impact operational decisions
+At ProperInn, I built high-performance optimization engines for route planning, 3D cargo load building, and carrier tariff rating — engineered to handle real operational constraints at speed for both dispatch teams and AI agents.
+
+- Domain / License: Operations Research · Supply Chain / ProperInn
+- Built vehicle routing workflows combining road-network travel matrices, fleet constraints, and geographic clustering
+- Developed a deterministic 3D load and pallet packing service for fast, repeatable cargo consolidation
+- Built a freight rating and carrier-selection engine handling tariff compilation, zone filtering, multi-currency FX, and cost ranking
+
+### Blue Yonder LBS / TMS Integrations
+
+End-to-end solutions architecture for Blue Yonder LBS/TMS implementations and enterprise integrations.
+
+As Solutions Architect, I design and lead Blue Yonder LBS/TMS implementations and integrations with ERP and carrier platforms — owning the end-to-end architecture, operational workflows, and technical delivery from discovery through production.
+
+- Domain / License: Supply Chain · Integrations
+- Ran domain-first discovery to turn freight and dispatch edge cases into clear functional and technical specifications
+- Defined explicit payload mappings, idempotent sync boundaries, and reconciliation checks across TMS/LBS and ERP systems
+- Wrote structured acceptance criteria that aligned operations teams, solution architects, and backend engineers
+
+## Open Source Contributions
+
+- **elie222/rakazo** (11,903★ · TypeScript): Open-source AI assistant with bring-your-own model and sandbox. (https://github.com/elie222/rakazo)
+- **vinzdg/codenotch** (3,180★ · Swift): Desktop utility that pins AI coding usage limits from Claude Code, Cursor, and Codex to the screen edge. (https://github.com/vinzdg/codenotch)
+- **dongdongbh/Mindwtr** (2,608★ · TypeScript): Offline-first GTD to-do app for desktop and mobile with no account required. (https://github.com/dongdongbh/Mindwtr)
+- **OpenTodoApp/OpenTodo** (1,554★ · TypeScript): Self-hosted, local-first task manager without subscription or lock-in. (https://github.com/OpenTodoApp/OpenTodo)
+- **yannicschuller/flowplan** (347★ · TypeScript): Open-source workspace for documents, databases, whiteboards, and daily journaling. (https://github.com/yannicschuller/flowplan)
 
 ## Experience
 
 - **Systems Analyst**, ProperInn (Aug 2024 – Present · Porto, Portugal): Bridging logistics operations and engineering delivery across supply chain, database architecture, and AI-backed software.
+  - Built modular transportation optimization engines for vehicle routing, 3D load packing, and freight rating behind a shared contract.
   - Architecting Blue Yonder LBS/TMS integrations, mapping operational requirements into reliable sync contracts and system workflows.
-  - Designing normalized, indexed PostgreSQL data structures built to scale for high-volume transportation and logistics workloads.
+  - Designing normalized, indexed data structures built to scale for high-volume transportation and logistics workloads.
   - Defining product requirements, technical specs, and spec-driven agentic AI workflows for client software delivery.
 - **Solutions Architect**, AFACIS (Aug 2024 – Present · Barcelona, Spain): Solutions architecture, systems design, and technical consulting connecting business objectives with pragmatic engineering execution.
   - Leading technical discovery and solutions architecture across client engagements, aligning domain constraints with maintainable system design.
@@ -100,7 +116,7 @@ How disciplined database design and spec-driven agent orchestration combine to m
 ## Education
 
 - **NOVA FCSH** — MSc in Political Science & International Relations (2021 – 2023). Thesis internship completed at the Embassy of Portugal in Athens.
-- **Universidade do Porto** — Bachelor's Degree (Licenciatura) (2018 – 2021). Additional coursework completed in Spring 2021.
+- **Universidade do Porto** — Bachelor's Degree (Licenciatura) (2018 – 2021)
 - **Collegium Civitas** — ERASMUS Exchange (Feb 2020 – Jun 2020). Warsaw, Poland.
 
 ## Featured Certifications

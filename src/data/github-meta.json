@@ -10,6 +10,71 @@
     "latestPublishedAt": "2026-11-17T01:07:49Z",
     "latestUrl": "https://github.com/franciscorcastro/fush/releases/tag/v0.2.6",
     "htmlUrl": "https://github.com/franciscorcastro/fush",
-    "fetchedAt": "2026-11-23T16:52:23.671Z"
+    "fetchedAt": "2026-12-15T13:07:23.925Z"
+  },
+  "elie222/rakazo": {
+    "repo": "elie222/rakazo",
+    "stars": 11903,
+    "forks": 2139,
+    "pushedAt": "2026-12-15T13:05:22Z",
+    "defaultBranch": "main",
+    "license": "Apache-2.0",
+    "latestTag": null,
+    "latestPublishedAt": null,
+    "latestUrl": null,
+    "htmlUrl": "https://github.com/elie222/rakazo",
+    "fetchedAt": "2026-12-15T13:07:23.925Z"
+  },
+  "vinzdg/codenotch": {
+    "repo": "vinzdg/codenotch",
+    "stars": 3180,
+    "forks": 548,
+    "pushedAt": "2026-12-14T02:32:52Z",
+    "defaultBranch": "main",
+    "license": "MIT",
+    "latestTag": null,
+    "latestPublishedAt": null,
+    "latestUrl": null,
+    "htmlUrl": "https://github.com/vinzdg/codenotch",
+    "fetchedAt": "2026-12-15T13:07:23.925Z"
+  },
+  "dongdongbh/Mindwtr": {
+    "repo": "dongdongbh/Mindwtr",
+    "stars": 2608,
+    "forks": 185,
+    "pushedAt": "2026-12-15T12:13:43Z",
+    "defaultBranch": "main",
+    "license": "AGPL-3.0",
+    "latestTag": null,
+    "latestPublishedAt": null,
+    "latestUrl": null,
+    "htmlUrl": "https://github.com/dongdongbh/Mindwtr",
+    "fetchedAt": "2026-12-15T13:07:23.925Z"
+  },
+  "OpenTodoApp/OpenTodo": {
+    "repo": "OpenTodoApp/OpenTodo",
+    "stars": 1554,
+    "forks": 154,
+    "pushedAt": "2026-12-15T12:41:23Z",
+    "defaultBranch": "main",
+    "license": "AGPL-3.0",
+    "latestTag": null,
+    "latestPublishedAt": null,
+    "latestUrl": null,
+    "htmlUrl": "https://github.com/OpenTodoApp/OpenTodo",
+    "fetchedAt": "2026-12-15T13:07:23.925Z"
+  },
+  "yannicschuller/flowplan": {
+    "repo": "yannicschuller/flowplan",
+    "stars": 347,
+    "forks": 39,
+    "pushedAt": "2026-12-15T13:01:37Z",
+    "defaultBranch": "main",
+    "license": "AGPL-3.0",
+    "latestTag": null,
+    "latestPublishedAt": null,
+    "latestUrl": null,
+    "htmlUrl": "https://github.com/yannicschuller/flowplan",
+    "fetchedAt": "2026-12-15T13:07:23.925Z"
   }
 }

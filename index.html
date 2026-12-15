@@ -6,7 +6,7 @@
     <title>Francisco Castro — Systems Analyst &amp; Product Owner</title>
     <meta
       name="description"
-      content="Portfolio of Francisco Castro (franciscorcastro) — Systems Analyst & Product Owner based in Porto, Portugal. Supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL, agentic AI workflows, and Windows-native Rust tooling."
+      content="Portfolio of Francisco Castro (franciscorcastro) — Systems Analyst & Product Owner based in Porto, Portugal. Supply chain & transportation tech, Blue Yonder LBS/TMS integrations, transportation optimization, agentic AI workflows, and developer tooling."
     />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
@@ -29,7 +29,7 @@
     <meta name="twitter:title" content="Francisco Castro — Systems Analyst &amp; Product Owner" />
     <meta
       name="twitter:description"
-      content="Systems Analyst & Product Owner in Porto, Portugal. Supply chain tech, Blue Yonder LBS/TMS integrations, PostgreSQL, agentic AI, and Rust CLI tooling."
+      content="Systems Analyst & Product Owner in Porto, Portugal. Supply chain tech, Blue Yonder LBS/TMS integrations, transportation optimization, agentic AI, and developer tooling."
     />
     <meta name="twitter:image" content="https://francisco.nrio.eu/og.png" />
     <link rel="canonical" href="https://francisco.nrio.eu/" />
@@ -43,7 +43,7 @@
         "image": "https://francisco.nrio.eu/portrait.webp",
         "email": "mailto:fc@nrio.eu",
         "jobTitle": "Systems Analyst & Product Owner",
-        "description": "Systems Analyst & Product Owner specializing in supply chain and transportation technology, Blue Yonder LBS/TMS integrations, PostgreSQL architecture, agentic AI workflows, and developer tooling.",
+        "description": "Systems Analyst & Product Owner specializing in supply chain and transportation technology, Blue Yonder LBS/TMS integrations, transportation optimization, agentic AI workflows, and developer tooling.",
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Porto",
@@ -101,8 +101,10 @@
         <div class="topbar-inner">
           <nav class="nav" aria-label="Primary navigation">
             <div class="nav-links">
-              <a href="#projects" data-nav-section="projects">projects</a>
               <a href="#cv" data-nav-section="cv">cv</a>
+              <a href="#case-studies" data-nav-section="case-studies">selected work</a>
+              <a href="#projects" data-nav-section="projects">projects</a>
+              <a href="#open-source" data-nav-section="open-source">open source</a>
               <a href="#contact" data-nav-section="contact">contact</a>
               <a class="ext-link" href="https://github.com/franciscorcastro" target="_blank" rel="noreferrer">
                 <svg class="ext-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
@@ -197,32 +199,35 @@
             </div>
           </section>
 
-          <!-- 01 Projects -->
-          <section id="projects" class="band" aria-labelledby="projects-heading">
+          <!-- 01 CV (larger heading, collapsed by default + downloadable PDF) -->
+          <section id="cv" class="band band-cv is-collapsed" aria-labelledby="cv-heading">
             <div class="band-inner">
-              <div class="section-head">
-                <h2 id="projects-heading" class="section-title">
-                  <span class="section-index">01</span>
-                  <span id="projects-heading-text">Projects &amp; Case Studies</span>
-                  <a class="anchor-link" href="#projects" data-anchor-id="projects" aria-label="Copy link to Projects">#</a>
-                </h2>
-                <span id="projects-meta" class="section-meta">2 projects · 2 case studies</span>
-              </div>
-              <div id="projects-grid" class="projects-grid"></div>
-            </div>
-          </section>
-
-          <!-- 02 CV (compressed overview + downloadable PDF) -->
-          <section id="cv" class="band" aria-labelledby="cv-heading">
-            <div class="band-inner">
-              <div class="section-head">
-                <h2 id="cv-heading" class="section-title">
-                  <span class="section-index">02</span>
-                  <span id="cv-heading-text">CV</span>
+              <div class="section-head cv-section-head">
+                <h2 id="cv-heading" class="section-title cv-title">
+                  <button
+                    id="cv-toggle-btn"
+                    class="cv-title-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="cv-sheet"
+                  >
+                    <span class="section-index cv-index">01</span>
+                    <span id="cv-heading-text">CV</span>
+                    <span id="cv-toggle-symbol" class="cv-toggle-symbol" aria-hidden="true">+</span>
+                  </button>
                   <a class="anchor-link" href="#cv" data-anchor-id="cv" aria-label="Copy link to CV">#</a>
                 </h2>
                 <div class="cv-head-actions">
-                  <span id="cv-meta" class="section-meta">compressed resume</span>
+                  <span id="cv-meta" class="section-meta">experience · skills · education · certifications</span>
+                  <button
+                    id="cv-toggle-pill"
+                    class="theme-toggle cv-toggle-pill"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="cv-sheet"
+                  >
+                    show cv
+                  </button>
                   <a
                     id="cv-download-btn"
                     class="btn-primary cv-download-btn"
@@ -235,7 +240,7 @@
                 </div>
               </div>
 
-              <div class="cv-sheet">
+              <div id="cv-sheet" class="cv-sheet" hidden>
                 <!-- Experience -->
                 <div id="cv-experience" class="cv-block">
                   <div class="cv-block-head">
@@ -316,24 +321,68 @@
             </div>
           </section>
 
-          <!-- 03 Contact -->
+          <!-- 02 Selected Work -->
+          <section id="case-studies" class="band" aria-labelledby="case-studies-heading">
+            <div class="band-inner">
+              <div class="section-head">
+                <h2 id="case-studies-heading" class="section-title">
+                  <span class="section-index">02</span>
+                  <span id="case-studies-heading-text">Selected Work</span>
+                  <a class="anchor-link" href="#case-studies" data-anchor-id="case-studies" aria-label="Copy link to Selected Work">#</a>
+                </h2>
+                <span id="case-studies-meta" class="section-meta">2 systems</span>
+              </div>
+              <div id="case-studies-grid" class="projects-grid"></div>
+            </div>
+          </section>
+
+          <!-- 03 Personal Projects -->
+          <section id="projects" class="band" aria-labelledby="projects-heading">
+            <div class="band-inner">
+              <div class="section-head">
+                <h2 id="projects-heading" class="section-title">
+                  <span class="section-index">03</span>
+                  <span id="projects-heading-text">Personal Projects</span>
+                  <a class="anchor-link" href="#projects" data-anchor-id="projects" aria-label="Copy link to Personal Projects">#</a>
+                </h2>
+                <span id="projects-meta" class="section-meta">3 projects</span>
+              </div>
+              <div id="projects-grid" class="projects-grid"></div>
+            </div>
+          </section>
+
+          <!-- 04 Open Source Contributions -->
+          <section id="open-source" class="band" aria-labelledby="open-source-heading">
+            <div class="band-inner">
+              <div class="section-head">
+                <h2 id="open-source-heading" class="section-title">
+                  <span class="section-index">04</span>
+                  <span id="open-source-heading-text">Open Source Contributions</span>
+                  <a class="anchor-link" href="#open-source" data-anchor-id="open-source" aria-label="Copy link to Open Source Contributions">#</a>
+                </h2>
+                <span id="open-source-meta" class="section-meta">5 repos</span>
+              </div>
+              <div class="oss-marquee">
+                <div id="open-source-grid" class="oss-marquee-track"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 05 Contact -->
           <section id="contact" class="band" aria-labelledby="contact-heading">
             <div class="band-inner">
               <div class="section-head">
                 <h2 id="contact-heading" class="section-title">
-                  <span class="section-index">03</span>
+                  <span class="section-index">05</span>
                   <span id="contact-heading-text">Contact</span>
                   <a class="anchor-link" href="#contact" data-anchor-id="contact" aria-label="Copy link to Contact">#</a>
                 </h2>
-                <span id="contact-status" class="section-meta">available for select work</span>
               </div>
 
-              <div class="split-grid">
-                <div class="split-pane contact-pane">
+              <div class="contact-card">
+                <div class="contact-pane">
                   <h3 id="contact-direct-title" class="matrix-title">Direct email</h3>
-                  <p id="contact-direct-note" class="contact-note">
-                    Fastest way to reach me regarding supply chain systems, integrations, data architecture, or tooling.
-                  </p>
+                  <p id="contact-direct-note" class="contact-note">Fastest way to reach me.</p>
                   <div class="cmd-bar">
                     <code>
                       <span class="cmd-prompt" aria-hidden="true">$</span>
@@ -367,36 +416,21 @@
                       <svg class="ext-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.6 0H2.4C1.08 0 0 1.08 0 2.4v11.2C0 14.92 1.08 16 2.4 16h11.2c1.32 0 2.4-1.08 2.4-2.4V2.4C16 1.08 14.92 0 13.6 0ZM5.02 13.4H2.66V5.98h2.36v7.42ZM3.84 4.95a1.37 1.37 0 1 1 0-2.74 1.37 1.37 0 0 1 0 2.74Zm9.56 8.45h-2.36V9.79c0-.86-.02-1.97-1.2-1.97-1.2 0-1.39.94-1.39 1.91v3.67H6.1V5.98h2.26v1.01h.03c.32-.6 1.09-1.23 2.24-1.23 2.39 0 2.83 1.57 2.83 3.62v4.02h-.06Z"/></svg>
                       <span>linkedin</span>
                     </a>
-                    <a class="btn-secondary" href="/llms.txt">llms.txt</a>
                   </div>
-                </div>
-
-                <div class="split-pane contact-pane">
-                  <h3 id="contact-open-to-title" class="matrix-title">Open to</h3>
-                  <ul id="contact-open-to" class="contact-open-list"></ul>
                 </div>
               </div>
             </div>
           </section>
         </div>
-
-        <!-- Project deep-dive view (?project=<slug>) -->
-        <div id="project-detail-view" hidden></div>
       </main>
 
       <footer class="site-footer">
         <div class="footer-inner">
           <span id="footer-location-line">Francisco Castro &middot; Porto, Portugal</span>
           <div class="footer-links">
-            <a id="footer-top-link" href="#top" data-nav-home>top</a>
-            <a id="footer-projects-link" href="#projects" data-nav-section="projects">projects</a>
-            <a id="footer-cv-link" href="#cv" data-nav-section="cv">cv</a>
-            <a id="footer-contact-link" href="#contact" data-nav-section="contact">contact</a>
+            <a id="footer-top-link" href="#top">top</a>
             <a id="footer-cv-pdf-link" href="/cv.pdf" download="Francisco-Castro-CV.pdf">cv.pdf</a>
             <a id="footer-email-link" href="mailto:fc@nrio.eu">fc@nrio.eu</a>
-            <a href="?project=fush" data-project-slug="fush">fush</a>
-            <a href="?project=nbus" data-project-slug="nbus">nbus</a>
-            <a href="/nbus/">/nbus/</a>
             <a class="ext-link" href="https://github.com/franciscorcastro" target="_blank" rel="noreferrer">
               <svg class="ext-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
               <span>github</span>

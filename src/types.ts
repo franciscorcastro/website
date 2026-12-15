@@ -5,19 +5,6 @@ export interface ExternalLink {
   href: string;
 }
 
-export interface ProjectDeepDiveSection {
-  title: string;
-  body: string[];
-  bullets?: string[];
-  code?: string;
-}
-
-export interface ProjectDeepDive {
-  overview: string;
-  stack: { label: string; value: string }[];
-  sections: ProjectDeepDiveSection[];
-}
-
 export interface Project {
   slug: string;
   name: string;
@@ -32,15 +19,17 @@ export interface Project {
   summary: string;
   highlights: string[];
   quickCmd?: string;
-  installLabel?: string;
-  installCmd?: string;
-  installNote?: string;
-  previewLines?: string[];
   liveAppHref?: string;
   liveAppLabel?: string;
-  sandbox?: "nbus";
   links: ExternalLink[];
-  deepDive?: ProjectDeepDive;
+}
+
+export interface OssContribution {
+  repo: string;
+  url: string;
+  language: string;
+  stars: number;
+  summary: string;
 }
 
 export interface GithubRepoMeta {
@@ -109,9 +98,6 @@ export interface PortfolioProfile {
   subtitle: string;
   headline: string;
   location: string;
-  status: string;
-  openTo: string[];
-  quickCmd: string;
   bio: string[];
   links: ExternalLink[];
   experience: ExperienceItem[];

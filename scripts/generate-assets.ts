@@ -5,6 +5,7 @@ import { Resvg } from "@resvg/resvg-js";
 import PDFDocument from "pdfkit";
 import { profilesByLocale } from "../src/data/profile";
 import { projectsByLocale } from "../src/data/projects";
+import { contributionsByLocale } from "../src/data/contributions";
 import githubMetaRaw from "../src/data/github-meta.json";
 import type { GithubMetaMap, Locale } from "../src/types";
 
@@ -13,6 +14,7 @@ const PUBLIC_DIR = resolve(import.meta.dir, "../public");
 const githubMeta = githubMetaRaw as GithubMetaMap;
 const profile = profilesByLocale.en;
 const projects = projectsByLocale.en;
+const contributions = contributionsByLocale.en;
 
 const FONT_PAIRS: { regular: string; bold: string; family: string }[] = [
   {
@@ -47,7 +49,7 @@ function buildLlmsTxt(): string {
   lines.push(`# ${profile.name} (@${profile.handle})`);
   lines.push("");
   lines.push(
-    `> ${profile.headline} · ${profile.location}. Working across supply chain & transportation tech, Blue Yonder LBS/TMS integrations, PostgreSQL architecture, agentic AI workflows, and Windows-native Rust CLI tooling.`
+    `> ${profile.headline} · ${profile.location}. Working across supply chain & transportation tech, Blue Yonder LBS/TMS integrations, transportation optimization, agentic AI workflows, and developer tooling.`
   );
   lines.push("");
   lines.push(`- Website: ${SITE_URL}/`);
@@ -56,7 +58,6 @@ function buildLlmsTxt(): string {
   lines.push(`- Email: ${profile.email}`);
   lines.push(`- GitHub: https://github.com/${profile.handle}`);
   lines.push(`- LinkedIn: https://www.linkedin.com/in/franciscorcastro/`);
-  lines.push(`- Open to: ${profile.openTo.join(", ")}`);
   lines.push("");
 
   lines.push("## Bio");
@@ -66,40 +67,58 @@ function buildLlmsTxt(): string {
     lines.push("");
   }
 
-  lines.push("## Projects & Case Studies");
+  const appendProjectsBlock = (heading: string, list: typeof projects) => {
+    lines.push(`## ${heading}`);
+    lines.push("");
+    for (const project of list) {
+      const meta = project.repo ? githubMeta[project.repo] : undefined;
+      const version = meta?.latestTag ?? project.version;
+      lines.push(version ? `### ${project.name} (${version})` : `### ${project.name}`);
+      lines.push("");
+      lines.push(`${project.tagline}`);
+      lines.push("");
+      lines.push(project.summary);
+      lines.push("");
+      if (project.liveAppHref) {
+        lines.push(`- Live app: ${SITE_URL}${project.liveAppHref}`);
+      }
+      const langLicense = [project.language, project.license].filter(Boolean).join(" / ");
+      if (langLicense) {
+        lines.push(`- Domain / License: ${langLicense}`);
+      }
+      if (meta) {
+        const repoStats =
+          meta.stars > 0
+            ? `${meta.stars} stars, pushed ${meta.pushedAt.slice(0, 10)}`
+            : `pushed ${meta.pushedAt.slice(0, 10)}`;
+        lines.push(`- GitHub: ${meta.htmlUrl} (${repoStats})`);
+      }
+      if (project.quickCmd) {
+        lines.push(`- Quick command: \`${project.quickCmd}\``);
+      }
+      for (const h of project.highlights) {
+        lines.push(`- ${h}`);
+      }
+      lines.push("");
+    }
+  };
+
+  appendProjectsBlock(
+    "Personal Projects",
+    projects.filter((p) => p.kind !== "case-study")
+  );
+  appendProjectsBlock(
+    "Selected Work",
+    projects.filter((p) => p.kind === "case-study")
+  );
+
+  lines.push("## Open Source Contributions");
   lines.push("");
-  for (const project of projects) {
-    const meta = project.repo ? githubMeta[project.repo] : undefined;
-    const version = meta?.latestTag ?? project.version;
-    lines.push(`### ${project.name} (${version})`);
-    lines.push("");
-    lines.push(`${project.tagline}`);
-    lines.push("");
-    lines.push(project.summary);
-    lines.push("");
-    lines.push(`- Deep dive: ${SITE_URL}/?project=${encodeURIComponent(project.slug)}`);
-    if (project.liveAppHref) {
-      lines.push(`- Live app: ${SITE_URL}${project.liveAppHref}`);
-    }
-    lines.push(`- Language / License: ${project.language} / ${project.license}`);
-    if (meta) {
-      const repoStats =
-        meta.stars > 0
-          ? `${meta.stars} stars, pushed ${meta.pushedAt.slice(0, 10)}`
-          : `pushed ${meta.pushedAt.slice(0, 10)}`;
-      lines.push(`- GitHub: ${meta.htmlUrl} (${repoStats})`);
-    }
-    if (project.quickCmd) {
-      lines.push(`- Quick command: \`${project.quickCmd}\``);
-    }
-    if (project.installCmd) {
-      lines.push(`- Quick install: \`${project.installCmd}\``);
-    }
-    for (const h of project.highlights) {
-      lines.push(`- ${h}`);
-    }
-    lines.push("");
+  for (const item of contributions) {
+    const stars = githubMeta[item.repo]?.stars ?? item.stars;
+    lines.push(`- **${item.repo}** (${stars.toLocaleString("en-US")}★ · ${item.language}): ${item.summary} (${item.url})`);
   }
+  lines.push("");
 
   lines.push("## Experience");
   lines.push("");
@@ -157,7 +176,6 @@ function buildSitemapXml(): string {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     `${SITE_URL}/`,
-    ...projects.map((p) => `${SITE_URL}/?project=${encodeURIComponent(p.slug)}`),
     ...projects.filter((p) => Boolean(p.liveAppHref)).map((p) => `${SITE_URL}${p.liveAppHref}`)
   ];
 
@@ -190,7 +208,7 @@ function buildOgSvg(fontFamily: string): string {
   <line x1="72" y1="0" x2="72" y2="630" stroke="#e5e5e5" stroke-width="1" />
   <line x1="1128" y1="0" x2="1128" y2="630" stroke="#e5e5e5" stroke-width="1" />
 
-  <text x="108" y="54" font-family="${fontFamily}" font-size="18" font-weight="700" fill="#171717">projects · cv · contact</text>
+  <text x="108" y="54" font-family="${fontFamily}" font-size="18" font-weight="700" fill="#171717">cv · selected work · projects · open source</text>
   <text x="1092" y="54" text-anchor="end" font-family="${fontFamily}" font-size="18" fill="#525252">francisco.nrio.eu</text>
 
   <circle cx="114" cy="176" r="5" fill="#171717" />
@@ -199,7 +217,7 @@ function buildOgSvg(fontFamily: string): string {
   <text x="108" y="264" font-family="${fontFamily}" font-size="56" font-weight="700" fill="#171717">${escapeXml(profile.name)}</text>
 
   <text x="108" y="324" font-family="${fontFamily}" font-size="21" fill="#525252">Supply Chain &amp; Transportation Tech · Blue Yonder LBS/TMS,</text>
-  <text x="108" y="358" font-family="${fontFamily}" font-size="21" fill="#525252">PostgreSQL, agentic AI workflows &amp; Rust CLI tooling.</text>
+  <text x="108" y="358" font-family="${fontFamily}" font-size="21" fill="#525252">transportation optimizers, agentic AI &amp; Rust CLI tooling.</text>
 
   <rect x="108" y="416" width="984" height="76" rx="2" fill="#fafafa" stroke="#e5e5e5" stroke-width="1" />
   <text x="132" y="461" font-family="${fontFamily}" font-size="20" fill="#737373">$</text>
@@ -422,7 +440,7 @@ async function generateCvPdf(locale: Locale): Promise<Buffer> {
     }
     y += headH + 1.5;
 
-    const projBody = `${proj.tagline} ${proj.summary}`;
+    const projBody = proj.tagline;
     doc.font(FONT_REGULAR).fontSize(7.7).fillColor(INK_SEC);
     const bodyH = doc.heightOfString(projBody, { width: WIDTH, lineGap: 1.2 });
     doc.text(projBody, LEFT, y, { width: WIDTH, lineGap: 1.2 });

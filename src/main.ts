@@ -2,8 +2,8 @@ import "./styles.css";
 import { uiCopy } from "./data/i18n";
 import { profilesByLocale } from "./data/profile";
 import { projectsByLocale } from "./data/projects";
+import { contributionsByLocale } from "./data/contributions";
 import githubMetaRaw from "./data/github-meta.json";
-import { mountNbusWidget, type NbusWidgetHandle } from "./nbus/widget";
 import type { GithubMetaMap, GithubRepoMeta, Locale, Project } from "./types";
 
 const githubMeta = githubMetaRaw as GithubMetaMap;
@@ -17,7 +17,7 @@ let currentLocale: Locale = (() => {
 })();
 
 let showAllCerts = false;
-let activeNbusWidget: NbusWidgetHandle | null = null;
+let isCvExpanded = false;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -98,6 +98,10 @@ function getProfile() {
 
 function getProjects() {
   return projectsByLocale[currentLocale];
+}
+
+function getContributions() {
+  return contributionsByLocale[currentLocale];
 }
 
 function getUi() {
@@ -243,16 +247,7 @@ function resolveProjectLinks(project: Project, resolved: ResolvedProjectMeta) {
   });
 }
 
-/* Routing: Home vs ?project=<slug> deep-dive */
-const homeView = document.getElementById("home-view");
-const detailView = document.getElementById("project-detail-view");
-
-function getActiveProjectSlug(): string | null {
-  const params = new URLSearchParams(window.location.search);
-  const slug = params.get("project")?.trim();
-  return slug ? slug : null;
-}
-
+/* Anchor links & section navigation */
 function bindAnchorLink(anchor: HTMLAnchorElement, targetId: string): void {
   anchor.addEventListener("click", (e) => {
     if (!isPlainLeftClick(e)) return;
@@ -288,311 +283,20 @@ document.querySelectorAll<HTMLAnchorElement>(".anchor-link[data-anchor-id]").for
   if (id) bindAnchorLink(anchor, id);
 });
 
-function destroyActiveNbusWidget(): void {
-  if (activeNbusWidget) {
-    activeNbusWidget.destroy();
-    activeNbusWidget = null;
-  }
-}
-
-function renderProjectDetail(slug: string): void {
-  if (!detailView) return;
-  destroyActiveNbusWidget();
-  detailView.textContent = "";
-
-  const ui = getUi();
-  const profile = getProfile();
-  const projectList = getProjects();
-  const project = projectList.find((p) => p.slug === slug);
-
-  if (!project) {
-    document.title = `${ui.projects.notFoundTitle(slug)} — ${profile.name}`;
-    const band = el("section", "band");
-    const inner = el("div", "band-inner");
-
-    const crumb = el("div", "detail-crumb");
-    const backLink = el("a", "detail-back", ui.projects.backToPortfolio);
-    backLink.href = window.location.pathname;
-    backLink.addEventListener("click", (e) => {
-      if (!isPlainLeftClick(e)) return;
-      e.preventDefault();
-      navigateHome();
-    });
-    crumb.appendChild(backLink);
-    crumb.appendChild(el("span", "section-meta", `${ui.projects.crumbPrefix} / ${slug}`));
-    inner.appendChild(crumb);
-
-    inner.appendChild(el("h1", "hero-title", ui.projects.notFoundTitle(slug)));
-    inner.appendChild(el("p", "project-summary", ui.projects.notFoundBody));
-    band.appendChild(inner);
-    detailView.appendChild(band);
-    return;
-  }
-
-  const resolved = resolveProjectMeta(project);
-  document.title = `${project.name} — ${profile.name}`;
-
-  /* Band 1: Header & overview */
-  const headBand = el("section", "band");
-  const headInner = el("div", "band-inner");
-
-  const crumb = el("div", "detail-crumb");
-  const backLink = el("a", "detail-back", ui.projects.backToPortfolio);
-  backLink.href = window.location.pathname;
-  backLink.addEventListener("click", (e) => {
-    if (!isPlainLeftClick(e)) return;
-    e.preventDefault();
-    navigateHome("projects");
-  });
-  crumb.appendChild(backLink);
-  crumb.appendChild(el("span", "section-meta", `${ui.projects.crumbPrefix} / ${project.slug}`));
-  headInner.appendChild(crumb);
-
-  const kicker = el("div", "hero-kicker");
-  kicker.appendChild(el("span", "status-dot"));
-  kicker.appendChild(el("strong", undefined, resolved.version));
-  kicker.appendChild(el("span", undefined, "·"));
-  kicker.appendChild(el("span", undefined, project.language));
-  kicker.appendChild(el("span", undefined, "·"));
-  kicker.appendChild(el("span", undefined, resolved.license));
-  headInner.appendChild(kicker);
-
-  headInner.appendChild(el("h1", "hero-title", project.name));
-  headInner.appendChild(el("p", "detail-tagline", project.tagline));
-  headInner.appendChild(
-    el("p", "detail-overview", project.deepDive?.overview ?? project.summary)
-  );
-
-  const resolvedLinks = resolveProjectLinks(project, resolved);
-  if (project.liveAppHref || resolvedLinks.length > 0) {
-    const linksRow = el("div", "hero-actions");
-    if (project.liveAppHref) {
-      const appBtn = el("a", "btn-primary", project.liveAppLabel ?? ui.projects.tryLiveLink);
-      appBtn.href = project.liveAppHref;
-      linksRow.appendChild(appBtn);
-    }
-    resolvedLinks.forEach((link, idx) => {
-      const a = externalLink(
-        link.href,
-        link.label,
-        !project.liveAppHref && idx === 0 ? "btn-primary" : "btn-secondary"
-      );
-      linksRow.appendChild(a);
-    });
-    headInner.appendChild(linksRow);
-  }
-
-  if (project.quickCmd) {
-    const cmdBar = el("div", "cmd-bar detail-cmd");
-    const code = el("code");
-    const prompt = el("span", "cmd-prompt", "$");
-    prompt.setAttribute("aria-hidden", "true");
-    code.appendChild(prompt);
-    code.appendChild(el("span", undefined, project.quickCmd));
-    const copyBtn = el("button", "copy-btn", ui.copy.copy);
-    copyBtn.type = "button";
-    attachCopyHandler(copyBtn, () => project.quickCmd ?? "");
-    cmdBar.appendChild(code);
-    cmdBar.appendChild(copyBtn);
-    headInner.appendChild(cmdBar);
-  }
-
-  headBand.appendChild(headInner);
-  detailView.appendChild(headBand);
-
-  let bandIndex = 1;
-  const nextIndex = () => String(bandIndex++).padStart(2, "0");
-
-  /* Optional interactive live sandbox (e.g. nbus) */
-  if (project.sandbox === "nbus") {
-    const sandboxBand = el("section", "band");
-    sandboxBand.id = "sandbox";
-    const sandboxInner = el("div", "band-inner");
-
-    const sandboxHead = el("div", "section-head");
-    const sandboxTitle = el("h2", "section-title");
-    sandboxTitle.appendChild(el("span", "section-index", nextIndex()));
-    sandboxTitle.appendChild(el("span", undefined, ui.projects.sandboxTitle));
-    sandboxTitle.appendChild(createAnchorLink("sandbox", ui.projects.sandboxTitle));
-    sandboxHead.appendChild(sandboxTitle);
-
-    const sandboxActions = el("div", "sandbox-head-actions");
-    sandboxActions.appendChild(el("span", "section-meta", ui.projects.sandboxMeta));
-    if (project.liveAppHref) {
-      const openBtn = el("a", "theme-toggle sandbox-standalone-link", ui.projects.openStandalone);
-      openBtn.href = project.liveAppHref;
-      sandboxActions.appendChild(openBtn);
-    }
-    sandboxHead.appendChild(sandboxActions);
-    sandboxInner.appendChild(sandboxHead);
-
-    const mountTarget = el("div");
-    sandboxInner.appendChild(mountTarget);
-    sandboxBand.appendChild(sandboxInner);
-    detailView.appendChild(sandboxBand);
-
-    activeNbusWidget = mountNbusWidget(mountTarget, {
-      locale: currentLocale,
-      mode: "embedded"
-    });
-  }
-
-  /* Band: Stack / Specifications */
-  if (project.deepDive && project.deepDive.stack.length > 0) {
-    const specBand = el("section", "band");
-    specBand.id = "specs";
-    const specInner = el("div", "band-inner");
-
-    const specHead = el("div", "section-head");
-    const specTitle = el("h2", "section-title");
-    specTitle.appendChild(el("span", "section-index", nextIndex()));
-    specTitle.appendChild(el("span", undefined, ui.projects.specsTitle));
-    specTitle.appendChild(createAnchorLink("specs", ui.projects.specsTitle));
-    specHead.appendChild(specTitle);
-    if (project.repo) {
-      specHead.appendChild(el("span", "section-meta", project.repo));
-    }
-    specInner.appendChild(specHead);
-
-    const stackGrid = el("div", "stack-grid");
-    project.deepDive.stack.forEach((row) => {
-      const cell = el("div", "stack-cell");
-      cell.appendChild(el("span", "stack-label", row.label));
-      cell.appendChild(el("span", "stack-value", row.value));
-      stackGrid.appendChild(cell);
-    });
-    specInner.appendChild(stackGrid);
-
-    specBand.appendChild(specInner);
-    detailView.appendChild(specBand);
-  }
-
-  /* Band: Architecture notes */
-  if (project.deepDive && project.deepDive.sections.length > 0) {
-    const archBand = el("section", "band");
-    archBand.id = "architecture";
-    const archInner = el("div", "band-inner");
-
-    const archHead = el("div", "section-head");
-    const archTitle = el("h2", "section-title");
-    archTitle.appendChild(el("span", "section-index", nextIndex()));
-    archTitle.appendChild(el("span", undefined, ui.projects.archTitle));
-    archTitle.appendChild(createAnchorLink("architecture", ui.projects.archTitle));
-    archHead.appendChild(archTitle);
-    archHead.appendChild(
-      el("span", "section-meta", ui.projects.notesCount(project.deepDive.sections.length))
-    );
-    archInner.appendChild(archHead);
-
-    const sectionsWrap = el("div", "detail-sections");
-    project.deepDive.sections.forEach((sec) => {
-      const article = el("article", "detail-section");
-      article.appendChild(el("h3", "detail-section-title", sec.title));
-
-      sec.body.forEach((para) => {
-        article.appendChild(el("p", "detail-section-body", para));
-      });
-
-      if (sec.bullets && sec.bullets.length > 0) {
-        const ul = el("ul", "detail-bullets");
-        sec.bullets.forEach((item) => {
-          ul.appendChild(el("li", undefined, item));
-        });
-        article.appendChild(ul);
-      }
-
-      if (sec.code) {
-        article.appendChild(el("pre", "code-block", sec.code));
-      }
-
-      sectionsWrap.appendChild(article);
-    });
-
-    archInner.appendChild(sectionsWrap);
-    archBand.appendChild(archInner);
-    detailView.appendChild(archBand);
-  }
-
-  /* Band: Highlights & bottom return */
-  const capBand = el("section", "band");
-  capBand.id = "capabilities";
-  const capInner = el("div", "band-inner");
-
-  const capHead = el("div", "section-head");
-  const capTitle = el("h2", "section-title");
-  capTitle.appendChild(el("span", "section-index", nextIndex()));
-  capTitle.appendChild(el("span", undefined, ui.projects.capabilitiesTitle));
-  capTitle.appendChild(createAnchorLink("capabilities", ui.projects.capabilitiesTitle));
-  capHead.appendChild(capTitle);
-  capInner.appendChild(capHead);
-
-  if (project.highlights.length > 0) {
-    const ul = el("ul", "project-highlights");
-    project.highlights.forEach((item) => {
-      ul.appendChild(el("li", undefined, item));
-    });
-    capInner.appendChild(ul);
-  }
-
-  const returnRow = el("div", "detail-return");
-  const bottomBack = el("a", "btn-secondary", ui.projects.backToAllProjects);
-  bottomBack.href = `${window.location.pathname}#projects`;
-  bottomBack.addEventListener("click", (e) => {
-    if (!isPlainLeftClick(e)) return;
-    e.preventDefault();
-    navigateHome("projects");
-  });
-  returnRow.appendChild(bottomBack);
-  capInner.appendChild(returnRow);
-
-  capBand.appendChild(capInner);
-  detailView.appendChild(capBand);
-}
-
 function syncRouteView(scrollTarget?: string): void {
-  const slug = getActiveProjectSlug();
   const ui = getUi();
-
-  if (slug) {
-    if (homeView) homeView.hidden = true;
-    if (detailView) {
-      detailView.hidden = false;
-      renderProjectDetail(slug);
-    }
-    const targetHash = scrollTarget || window.location.hash.replace(/^#/, "");
-    if (targetHash) {
-      const target = document.getElementById(targetHash);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
-    }
-    window.scrollTo(0, 0);
-    return;
-  }
-
-  destroyActiveNbusWidget();
-  if (detailView) {
-    detailView.hidden = true;
-    detailView.textContent = "";
-  }
-  if (homeView) homeView.hidden = false;
   document.title = ui.pageTitle;
 
   const targetId = scrollTarget || window.location.hash.replace(/^#/, "");
   if (targetId) {
+    if (targetId === "cv" || targetId.startsWith("cv-")) {
+      setCvExpanded(true);
+    }
     const target = document.getElementById(targetId);
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
-      return;
     }
   }
-}
-
-function navigateToProject(slug: string): void {
-  const url = `${window.location.pathname}?project=${encodeURIComponent(slug)}`;
-  window.history.pushState({ project: slug }, "", url);
-  syncRouteView();
 }
 
 function navigateHome(sectionId?: string): void {
@@ -603,44 +307,17 @@ function navigateHome(sectionId?: string): void {
   if (sectionId) {
     syncRouteView(sectionId);
   } else {
-    syncRouteView();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
-
-window.addEventListener("popstate", () => {
-  const hash = window.location.hash.replace(/^#/, "");
-  syncRouteView(hash || undefined);
-});
-
-document.querySelectorAll<HTMLAnchorElement>("[data-nav-home]").forEach((anchor) => {
-  anchor.addEventListener("click", (e) => {
-    if (!isPlainLeftClick(e)) return;
-    if (!getActiveProjectSlug()) return;
-    e.preventDefault();
-    navigateHome();
-  });
-});
 
 document.querySelectorAll<HTMLAnchorElement>("[data-nav-section]").forEach((anchor) => {
   anchor.addEventListener("click", (e) => {
     if (!isPlainLeftClick(e)) return;
     const section = anchor.getAttribute("data-nav-section");
-    if (!section) return;
-    if (getActiveProjectSlug()) {
-      e.preventDefault();
-      navigateHome(section);
+    if (section === "cv") {
+      setCvExpanded(true);
     }
-  });
-});
-
-document.querySelectorAll<HTMLAnchorElement>("[data-project-slug]").forEach((anchor) => {
-  anchor.addEventListener("click", (e) => {
-    if (!isPlainLeftClick(e)) return;
-    const slug = anchor.getAttribute("data-project-slug");
-    if (!slug) return;
-    e.preventDefault();
-    navigateToProject(slug);
   });
 });
 
@@ -653,6 +330,8 @@ function renderChrome(): void {
 
   const navMap: Record<string, string> = {
     projects: ui.nav.projects,
+    "case-studies": ui.nav.caseStudies,
+    "open-source": ui.nav.openSource,
     cv: ui.nav.cv,
     contact: ui.nav.contact
   };
@@ -675,18 +354,12 @@ function renderChrome(): void {
 
   const footerLoc = document.getElementById("footer-location-line");
   const footerTop = document.getElementById("footer-top-link");
-  const footerProjects = document.getElementById("footer-projects-link");
-  const footerCv = document.getElementById("footer-cv-link");
-  const footerContact = document.getElementById("footer-contact-link");
   const footerCvPdf = document.getElementById("footer-cv-pdf-link") as HTMLAnchorElement | null;
   const footerEmail = document.getElementById("footer-email-link") as HTMLAnchorElement | null;
   const profile = getProfile();
 
   if (footerLoc) footerLoc.textContent = ui.footer.locationLine;
   if (footerTop) footerTop.textContent = ui.footer.top;
-  if (footerProjects) footerProjects.textContent = ui.footer.projects;
-  if (footerCv) footerCv.textContent = ui.footer.cv;
-  if (footerContact) footerContact.textContent = ui.footer.contact;
   if (footerCvPdf) {
     footerCvPdf.textContent = ui.footer.cvPdf;
     footerCvPdf.href = ui.sections.cvPdfHref;
@@ -737,122 +410,194 @@ function renderHero(): void {
   }
 }
 
+function createProjectCard(project: Project): HTMLElement {
+  const ui = getUi();
+  const resolved = resolveProjectMeta(project);
+  const isCaseStudy = project.kind === "case-study";
+  const card = el("article", `project-card${project.featured ? " featured" : ""}`);
+  card.id = `project-${project.slug}`;
+
+  const main = el("div", "project-main");
+  const top = el("div", "project-top");
+
+  const heading = el("h3", "project-name");
+  heading.appendChild(el("span", undefined, project.name));
+  heading.appendChild(createAnchorLink(`project-${project.slug}`, project.name));
+  top.appendChild(heading);
+
+  top.appendChild(el("span", "project-meta-badge", formatProjectMetaLine(project, resolved)));
+  main.appendChild(top);
+
+  if (project.tagline) {
+    main.appendChild(el("p", "project-tagline", project.tagline));
+  }
+  if (project.summary) {
+    main.appendChild(el("p", "project-summary", project.summary));
+  }
+
+  const linksRow = el("div", "project-links");
+  if (project.liveAppHref) {
+    const liveLink = el("a", "btn-primary", project.liveAppLabel ?? ui.projects.tryLiveLink);
+    liveLink.href = project.liveAppHref;
+    linksRow.appendChild(liveLink);
+  }
+
+  resolveProjectLinks(project, resolved).forEach((link) => {
+    linksRow.appendChild(externalLink(link.href, link.label, "btn-secondary"));
+  });
+
+  if (linksRow.childElementCount > 0) {
+    main.appendChild(linksRow);
+  }
+
+  card.appendChild(main);
+
+  if (project.highlights.length > 0) {
+    const side = el("div", "project-side");
+    const box = el("div", "project-box");
+    box.appendChild(
+      el(
+        "span",
+        "project-box-label",
+        isCaseStudy ? ui.projects.caseStudyHighlightsTitle : ui.projects.highlightsTitle
+      )
+    );
+    const ul = el("ul", "project-highlights-list");
+    project.highlights.forEach((item) => {
+      ul.appendChild(el("li", undefined, item));
+    });
+    box.appendChild(ul);
+    side.appendChild(box);
+    card.appendChild(side);
+  }
+
+  return card;
+}
+
 function renderProjects(): void {
   const ui = getUi();
   const projectList = getProjects();
+  const personalProjects = projectList.filter((p) => p.kind !== "case-study");
+  const caseStudies = projectList.filter((p) => p.kind === "case-study");
+
   const projectsGrid = document.getElementById("projects-grid");
   const projectsHeading = document.getElementById("projects-heading-text");
   const projectsMeta = document.getElementById("projects-meta");
 
   if (projectsHeading) projectsHeading.textContent = ui.sections.projectsTitle;
   if (projectsMeta) {
-    const softwareCount = projectList.filter((p) => p.kind !== "case-study").length;
-    const caseStudyCount = projectList.filter((p) => p.kind === "case-study").length;
-    const parts: string[] = [];
-    if (softwareCount > 0) {
-      parts.push(
-        `${softwareCount} ${softwareCount === 1 ? ui.sections.projectSingular : ui.sections.projectPlural}`
-      );
-    }
-    if (caseStudyCount > 0) {
-      parts.push(
-        `${caseStudyCount} ${caseStudyCount === 1 ? ui.sections.caseStudySingular : ui.sections.caseStudyPlural}`
-      );
-    }
-    projectsMeta.textContent = parts.join(" · ");
+    projectsMeta.textContent = `${personalProjects.length} ${
+      personalProjects.length === 1 ? ui.sections.projectSingular : ui.sections.projectPlural
+    }`;
+  }
+  if (projectsGrid) {
+    projectsGrid.textContent = "";
+    personalProjects.forEach((project) => {
+      projectsGrid.appendChild(createProjectCard(project));
+    });
   }
 
-  if (!projectsGrid) return;
-  projectsGrid.textContent = "";
+  const caseStudiesGrid = document.getElementById("case-studies-grid");
+  const caseStudiesHeading = document.getElementById("case-studies-heading-text");
+  const caseStudiesMeta = document.getElementById("case-studies-meta");
 
-  projectList.forEach((project) => {
-    const resolved = resolveProjectMeta(project);
-    const isCaseStudy = project.kind === "case-study";
-    const card = el("article", `project-card${project.featured ? " featured" : ""}`);
-    card.id = `project-${project.slug}`;
+  if (caseStudiesHeading) caseStudiesHeading.textContent = ui.sections.caseStudiesTitle;
+  if (caseStudiesMeta) {
+    caseStudiesMeta.textContent = `${caseStudies.length} ${
+      caseStudies.length === 1 ? ui.sections.caseStudySingular : ui.sections.caseStudyPlural
+    }`;
+  }
+  if (caseStudiesGrid) {
+    caseStudiesGrid.textContent = "";
+    caseStudies.forEach((study) => {
+      caseStudiesGrid.appendChild(createProjectCard(study));
+    });
+  }
+}
 
-    const main = el("div", "project-main");
-    const top = el("div", "project-top");
+function formatStars(count: number): string {
+  if (count >= 1000) {
+    return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k ★`;
+  }
+  return `${count} ★`;
+}
 
-    const heading = el("h3", "project-name");
-    if (project.deepDive) {
-      const titleLink = el("a", "project-title-link", project.name);
-      titleLink.href = `?project=${encodeURIComponent(project.slug)}`;
-      titleLink.addEventListener("click", (e) => {
-        if (!isPlainLeftClick(e)) return;
-        e.preventDefault();
-        navigateToProject(project.slug);
-      });
-      heading.appendChild(titleLink);
-    } else {
-      heading.appendChild(el("span", undefined, project.name));
-    }
-    heading.appendChild(createAnchorLink(`project-${project.slug}`, project.name));
-    top.appendChild(heading);
+function renderContributions(): void {
+  const ui = getUi();
+  const list = getContributions();
+  const heading = document.getElementById("open-source-heading-text");
+  const meta = document.getElementById("open-source-meta");
+  const track = document.getElementById("open-source-grid");
 
-    top.appendChild(el("span", "project-meta-badge", formatProjectMetaLine(project, resolved)));
-    main.appendChild(top);
+  if (heading) heading.textContent = ui.sections.openSourceTitle;
+  if (meta) {
+    meta.textContent = `${list.length} ${
+      list.length === 1 ? ui.sections.openSourceRepoSingular : ui.sections.openSourceRepoPlural
+    }`;
+  }
 
-    if (project.tagline) {
-      main.appendChild(el("p", "project-tagline", project.tagline));
-    }
-    if (project.summary) {
-      main.appendChild(el("p", "project-summary", project.summary));
-    }
+  if (!track) return;
+  track.textContent = "";
 
-    const linksRow = el("div", "project-links");
-    if (project.liveAppHref) {
-      const liveLink = el("a", "btn-primary", project.liveAppLabel ?? ui.projects.tryLiveLink);
-      liveLink.href = project.liveAppHref;
-      linksRow.appendChild(liveLink);
-    }
-    if (project.deepDive) {
-      const diveLink = el(
-        "a",
-        project.liveAppHref || isCaseStudy ? "btn-secondary" : "btn-primary",
-        isCaseStudy ? ui.projects.readNoteLink : ui.projects.deepDiveLink
-      );
-      diveLink.href = `?project=${encodeURIComponent(project.slug)}`;
-      diveLink.addEventListener("click", (e) => {
-        if (!isPlainLeftClick(e)) return;
-        e.preventDefault();
-        navigateToProject(project.slug);
-      });
-      linksRow.appendChild(diveLink);
-    }
+  const createGroup = (isClone: boolean) => {
+    const group = el("div", "oss-marquee-group");
+    if (isClone) group.setAttribute("aria-hidden", "true");
 
-    resolveProjectLinks(project, resolved).forEach((link) => {
-      linksRow.appendChild(externalLink(link.href, link.label, "btn-secondary"));
+    list.forEach((item) => {
+      const card = el("article", "oss-card");
+
+      const top = el("div", "oss-top");
+      const repoHeading = el("h3", "oss-repo");
+      const repoLink = externalLink(item.url, item.repo, "oss-repo-link");
+      if (isClone) repoLink.tabIndex = -1;
+      repoHeading.appendChild(repoLink);
+      top.appendChild(repoHeading);
+
+      const stars = githubMeta[item.repo]?.stars ?? item.stars;
+      top.appendChild(el("span", "project-meta-badge", formatStars(stars)));
+      card.appendChild(top);
+
+      card.appendChild(el("p", "oss-summary", item.summary));
+      group.appendChild(card);
     });
 
-    if (linksRow.childElementCount > 0) {
-      main.appendChild(linksRow);
-    }
+    return group;
+  };
 
-    card.appendChild(main);
-
-    if (project.highlights.length > 0) {
-      const side = el("div", "project-side");
-      const box = el("div", "project-box");
-      box.appendChild(
-        el(
-          "span",
-          "project-box-label",
-          isCaseStudy ? ui.projects.caseStudyHighlightsTitle : ui.projects.highlightsTitle
-        )
-      );
-      const ul = el("ul", "project-highlights-list");
-      project.highlights.forEach((item) => {
-        ul.appendChild(el("li", undefined, item));
-      });
-      box.appendChild(ul);
-      side.appendChild(box);
-      card.appendChild(side);
-    }
-
-    projectsGrid.appendChild(card);
-  });
+  track.appendChild(createGroup(false));
+  track.appendChild(createGroup(true));
 }
+
+function syncCvVisibility(): void {
+  const ui = getUi();
+  const cvBand = document.getElementById("cv");
+  const cvSheet = document.getElementById("cv-sheet");
+  const cvToggleBtn = document.getElementById("cv-toggle-btn");
+  const cvTogglePill = document.getElementById("cv-toggle-pill");
+  const cvToggleSymbol = document.getElementById("cv-toggle-symbol");
+
+  if (cvSheet) cvSheet.hidden = !isCvExpanded;
+  if (cvBand) cvBand.classList.toggle("is-collapsed", !isCvExpanded);
+  if (cvToggleBtn) cvToggleBtn.setAttribute("aria-expanded", String(isCvExpanded));
+  if (cvTogglePill) {
+    cvTogglePill.setAttribute("aria-expanded", String(isCvExpanded));
+    cvTogglePill.textContent = isCvExpanded ? ui.sections.cvHideLabel : ui.sections.cvShowLabel;
+  }
+  if (cvToggleSymbol) cvToggleSymbol.textContent = isCvExpanded ? "−" : "+";
+}
+
+function setCvExpanded(expanded: boolean): void {
+  isCvExpanded = expanded;
+  syncCvVisibility();
+}
+
+document.getElementById("cv-toggle-btn")?.addEventListener("click", () => {
+  setCvExpanded(!isCvExpanded);
+});
+
+document.getElementById("cv-toggle-pill")?.addEventListener("click", () => {
+  setCvExpanded(!isCvExpanded);
+});
 
 function renderCv(): void {
   const ui = getUi();
@@ -1027,30 +772,18 @@ function renderContact(): void {
   const ui = getUi();
   const profile = getProfile();
   const contactHeading = document.getElementById("contact-heading-text");
-  const contactStatusEl = document.getElementById("contact-status");
   const contactDirectTitleEl = document.getElementById("contact-direct-title");
   const contactDirectNoteEl = document.getElementById("contact-direct-note");
   const contactEmailTextEl = document.getElementById("contact-email-text");
   const contactMailtoEl = document.getElementById("contact-mailto") as HTMLAnchorElement | null;
-  const contactOpenToTitleEl = document.getElementById("contact-open-to-title");
-  const contactOpenToEl = document.getElementById("contact-open-to");
 
   if (contactHeading) contactHeading.textContent = ui.sections.contactTitle;
-  if (contactStatusEl) contactStatusEl.textContent = profile.status;
   if (contactDirectTitleEl) contactDirectTitleEl.textContent = ui.sections.contactDirectTitle;
   if (contactDirectNoteEl) contactDirectNoteEl.textContent = ui.sections.contactDirectNote;
   if (contactEmailTextEl) contactEmailTextEl.textContent = profile.email;
   if (contactMailtoEl) {
     contactMailtoEl.textContent = ui.sections.contactSendEmail;
     contactMailtoEl.href = `mailto:${profile.email}`;
-  }
-  if (contactOpenToTitleEl) contactOpenToTitleEl.textContent = ui.sections.contactOpenToTitle;
-
-  if (contactOpenToEl) {
-    contactOpenToEl.textContent = "";
-    profile.openTo.forEach((topic) => {
-      contactOpenToEl.appendChild(el("li", undefined, topic));
-    });
   }
 }
 
@@ -1076,7 +809,9 @@ function renderAll(): void {
   renderChrome();
   renderHero();
   renderProjects();
+  renderContributions();
   renderCv();
+  syncCvVisibility();
   renderCertifications(showAllCerts);
   renderContact();
   syncPaletteChrome();
@@ -1123,24 +858,11 @@ function getPaletteCommands(): PaletteCommand[] {
         group: ui.palette.groups.open,
         label: ui.palette.cmd.openApp(p.name),
         hint: p.liveAppHref ?? "",
-        keywords: `${p.name} ${p.slug} app live stcp bus porto sandbox experimentar`,
+        keywords: `${p.name} ${p.slug} app live stcp bus porto experimentar`,
         run: () => {
           if (p.liveAppHref) window.location.href = p.liveAppHref;
         }
       })),
-    ...projectList
-      .filter((p) => Boolean(p.deepDive))
-      .map((p) => {
-        const resolved = resolveProjectMeta(p);
-        return {
-          id: `project-${p.slug}`,
-          group: ui.palette.groups.project,
-          label: ui.palette.cmd.deepDive(p.name),
-          hint: resolved.version,
-          keywords: `${p.name} ${p.slug} ${p.language} ${p.tagline} explorar deep dive sandbox`,
-          run: () => navigateToProject(p.slug)
-        };
-      }),
     {
       id: "nav-top",
       group: ui.palette.groups.go,
@@ -1150,21 +872,40 @@ function getPaletteCommands(): PaletteCommand[] {
       run: () => navigateHome()
     },
     {
-      id: "nav-projects",
-      group: ui.palette.groups.go,
-      label: ui.palette.cmd.projects,
-      hint: "#projects",
-      keywords: "projects projetos fush rust",
-      run: () => navigateHome("projects")
-    },
-    {
       id: "nav-cv",
       group: ui.palette.groups.go,
       label: ui.palette.cmd.cv,
       hint: "#cv",
       keywords:
         "cv resume curriculum experience experiência skills competências education formação volunteering voluntariado certifications certificações languages idiomas product owner solutions architect blue yonder supply chain",
-      run: () => navigateHome("cv")
+      run: () => {
+        setCvExpanded(true);
+        navigateHome("cv");
+      }
+    },
+    {
+      id: "nav-case-studies",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.caseStudies,
+      hint: "#case-studies",
+      keywords: "case studies casos estudo optimizers routing packing rating blue yonder tms",
+      run: () => navigateHome("case-studies")
+    },
+    {
+      id: "nav-projects",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.projects,
+      hint: "#projects",
+      keywords: "projects projetos personal fush nbus rust go",
+      run: () => navigateHome("projects")
+    },
+    {
+      id: "nav-open-source",
+      group: ui.palette.groups.go,
+      label: ui.palette.cmd.openSource,
+      hint: "#open-source",
+      keywords: "open source oss contributions contribuições github mindwtr codenotch rakazo flowplan opentodo",
+      run: () => navigateHome("open-source")
     },
     {
       id: "nav-contact",
@@ -1226,6 +967,7 @@ function getPaletteCommands(): PaletteCommand[] {
       hint: ui.palette.cmd.filterHint,
       keywords: "certifications certificações all todas list",
       run: () => {
+        setCvExpanded(true);
         renderCertifications(true);
         navigateHome("cv");
       }
@@ -1237,6 +979,7 @@ function getPaletteCommands(): PaletteCommand[] {
       hint: ui.palette.cmd.filterHint,
       keywords: "certifications certificações featured destaque",
       run: () => {
+        setCvExpanded(true);
         renderCertifications(false);
         navigateHome("cv");
       }

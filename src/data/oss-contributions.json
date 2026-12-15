@@ -1,0 +1,37 @@
+[
+  {
+    "repo": "elie222/rakazo",
+    "url": "https://github.com/elie222/rakazo",
+    "language": "TypeScript",
+    "stars": 11903,
+    "summary": "Open-source Grok Bot alternative. Choose your own model and sandbox."
+  },
+  {
+    "repo": "vinzdg/codenotch",
+    "url": "https://github.com/vinzdg/codenotch",
+    "language": "Swift",
+    "stars": 3180,
+    "summary": "A macOS app that pins usage limits from Claude Code, Cursor, Codex, and Antigravity to a screen edge."
+  },
+  {
+    "repo": "dongdongbh/Mindwtr",
+    "url": "https://github.com/dongdongbh/Mindwtr",
+    "language": "TypeScript",
+    "stars": 2608,
+    "summary": "Get tasks and ideas out of your head. A free GTD to-do app for desktop and mobile. Works offline, no account needed"
+  },
+  {
+    "repo": "OpenTodoApp/OpenTodo",
+    "url": "https://github.com/OpenTodoApp/OpenTodo",
+    "language": "TypeScript",
+    "stars": 1554,
+    "summary": "Your tasks, your server. An open-source, local-first task manager you can host yourself. Everything you expect from a commercial task app, without the subscription or the lock-in."
+  },
+  {
+    "repo": "yannicschuller/flowplan",
+    "url": "https://github.com/yannicschuller/flowplan",
+    "language": "TypeScript",
+    "stars": 347,
+    "summary": "Open-source alternative to Notion and AppFlowy – documents, databases, whiteboards and a daily journal."
+  }
+]

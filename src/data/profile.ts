@@ -210,16 +210,9 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
     headline:
       "Systems Analyst & Product Owner · Supply Chain & Transportation Technology · Blue Yonder LBS/TMS integrations · Bridging business and engineering",
     location: "Porto, Portugal",
-    status: "available for select work",
-    openTo: [
-      "supply chain, TMS/LBS integrations & product ownership",
-      "data & PostgreSQL architecture",
-      "agentic AI workflows & open-source collaboration"
-    ],
-    quickCmd: "gh repo view franciscorcastro/fush",
     bio: [
       "Systems Analyst & Product Owner working in supply chain and transportation technology in Porto, Portugal — bridging business requirements and engineering delivery.",
-      "At ProperInn and AFACIS, I architect Blue Yonder LBS/TMS integrations, PostgreSQL data structures, and AI-backed software workflows. Outside client work, I build developer and transit tooling like fush (Rust) and nbus (Go/TypeScript)."
+      "At ProperInn and AFACIS, I architect Blue Yonder LBS/TMS integrations, data structures, and AI-backed software workflows. Outside client work, I build developer and transit tooling like fush (Rust) and nbus (Go/TypeScript)."
     ],
     links: BASE_LINKS,
     experience: [
@@ -231,8 +224,9 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         description:
           "Bridging logistics operations and engineering delivery across supply chain, database architecture, and AI-backed software.",
         highlights: [
+          "Built modular transportation optimization engines for vehicle routing, 3D load packing, and freight rating behind a shared contract.",
           "Architecting Blue Yonder LBS/TMS integrations, mapping operational requirements into reliable sync contracts and system workflows.",
-          "Designing normalized, indexed PostgreSQL data structures built to scale for high-volume transportation and logistics workloads.",
+          "Designing normalized, indexed data structures built to scale for high-volume transportation and logistics workloads.",
           "Defining product requirements, technical specs, and spec-driven agentic AI workflows for client software delivery."
         ]
       },
@@ -335,7 +329,7 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         school: "Universidade do Porto",
         degree: "Bachelor's Degree (Licenciatura)",
         period: "2018 – 2021",
-        note: "Additional coursework completed in Spring 2021."
+        note: ""
       },
       {
         school: "Collegium Civitas",
@@ -376,16 +370,9 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
     headline:
       "Analista de Sistemas e Product Owner · Tecnologia de Supply Chain e Transportes · Integrações Blue Yonder LBS/TMS · Ligação entre negócio e engenharia",
     location: "Porto, Portugal",
-    status: "disponível para projetos selecionados",
-    openTo: [
-      "supply chain, integrações TMS/LBS e product ownership",
-      "arquitetura de dados e PostgreSQL",
-      "fluxos de IA agêntica e colaboração open-source"
-    ],
-    quickCmd: "gh repo view franciscorcastro/fush",
     bio: [
       "Analista de sistemas e Product Owner em tecnologia de supply chain e transportes no Porto, Portugal — a ligar requisitos de negócio e entrega de engenharia.",
-      "Na ProperInn e na AFACIS, arquiteto integrações Blue Yonder LBS/TMS, estruturas de dados em PostgreSQL e fluxos de software apoiados por IA. Fora do trabalho com clientes, desenvolvo ferramentas como o fush (Rust) e o nbus (Go/TypeScript)."
+      "Na ProperInn e na AFACIS, arquiteto integrações Blue Yonder LBS/TMS, estruturas de dados e fluxos de software apoiados por IA. Fora do trabalho com clientes, desenvolvo ferramentas como o fush (Rust) e o nbus (Go/TypeScript)."
     ],
     links: BASE_LINKS,
     experience: [
@@ -397,8 +384,9 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         description:
           "Ligação entre operações de logística e entrega de engenharia em supply chain, arquitetura de bases de dados e software apoiado por IA.",
         highlights: [
+          "Construção de motores modulares de otimização de transportes para planeamento de rotas, carregamento 3D e rating tarifário sob um contrato partilhado.",
           "Arquitetura de integrações Blue Yonder LBS/TMS, traduzindo requisitos operacionais em contratos de sincronização e fluxos fiáveis.",
-          "Conceção de estruturas de dados normalizadas e indexadas em PostgreSQL para grandes volumes operacionais de transporte e logística.",
+          "Conceção de estruturas de dados normalizadas e indexadas para grandes volumes operacionais de transporte e logística.",
           "Definição de requisitos de produto, especificações técnicas e fluxos de IA agêntica orientados por specs para projetos de clientes."
         ]
       },
@@ -501,7 +489,7 @@ export const profilesByLocale: Record<Locale, PortfolioProfile> = {
         school: "Universidade do Porto",
         degree: "Licenciatura",
         period: "2018 – 2021",
-        note: "Unidades curriculares adicionais concluídas na primavera de 2021."
+        note: ""
       },
       {
         school: "Collegium Civitas",
