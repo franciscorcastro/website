@@ -33,6 +33,7 @@ jobs:
       - name: Typecheck & build
         env:
           VITE_NBUS_API_BASE: ${{ vars.VITE_NBUS_API_BASE }}
+          VITE_NBUS_API_KEY: ${{ secrets.VITE_NBUS_API_KEY }}
         run: bun run build
       - name: Setup Pages
         uses: actions/configure-pages@v5

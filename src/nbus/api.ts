@@ -23,6 +23,15 @@ export function resolveApiBase(): string {
   return "";
 }
 
+function apiHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  const apiKey = (import.meta.env.VITE_NBUS_API_KEY as string | undefined)?.trim();
+  if (apiKey) {
+    headers["X-API-Key"] = apiKey;
+  }
+  return headers;
+}
+
 async function parseJsonOrStaticError<T>(res: Response): Promise<T> {
   const contentType = res.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) {
@@ -38,7 +47,7 @@ export async function searchStops(
   const base = resolveApiBase();
   const params = new URLSearchParams({ q: query, limit: "12" });
   const res = await fetch(`${base}/api/stops?${params.toString()}`, {
-    headers: { Accept: "application/json" },
+    headers: apiHeaders(),
     signal
   });
 
@@ -62,7 +71,7 @@ export async function fetchStopRealtime(
   const res = await fetch(
     `${base}/api/stops/${encodeURIComponent(cleanId)}/realtime${suffix}`,
     {
-      headers: { Accept: "application/json" },
+      headers: apiHeaders(),
       signal: options?.signal
     }
   );
